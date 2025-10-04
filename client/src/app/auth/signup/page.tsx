@@ -8,21 +8,23 @@ import {
   FiUser,
   FiEye,
   FiEyeOff,
-  FiBuilding,
   FiPhone,
 } from "react-icons/fi";
-import { FaGoogle, FaGithub, FaFacebook } from "react-icons/fa";
+import { FaGoogle, FaGithub, FaFacebook, FaBuilding } from "react-icons/fa";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
 
 export default function SignupPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
     email: "",
     password: "",
     confirmPassword: "",
-    company: "",
+    companyName: "",
+    country: "",
     phone: "",
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -48,14 +50,57 @@ export default function SignupPage() {
       return;
     }
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    if (formData.password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
+    if (!formData.firstName || !formData.lastName) {
+      setError("First name and last name are required");
+      return;
+    }
+
+    if (!formData.companyName) {
+      setError("Company name is required");
+      return;
+    }
+
+    if (!formData.country) {
+      setError("Country is required");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // API call would go here
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      router.push("/dashboard");
-    } catch (err) {
-      setError("Signup failed. Please try again.");
+      const response = await api.signupAdmin(
+        formData.email,
+        formData.password,
+        formData.firstName,
+        formData.lastName,
+        formData.companyName,
+        formData.country,
+        formData.phone
+      );
+
+      if (response.success) {
+        // Redirect to dashboard
+        router.push("/dashboard");
+      } else {
+        setError(response.message || "Signup failed. Please try again.");
+      }
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || "Signup failed. Please try again.";
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -84,10 +129,10 @@ export default function SignupPage() {
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold mb-2">
-              <span className="gradient-text-primary">Create Account</span>
+              <span className="gradient-text-primary">Admin Registration</span>
             </h1>
             <p className="text-gray-400">
-              Join us and start managing expenses smartly
+              Create your company account and start managing expenses
             </p>
           </div>
 
@@ -104,22 +149,41 @@ export default function SignupPage() {
 
           {/* Signup Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Full Name
-              </label>
-              <div className="relative">
-                <FiUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-white"
-                  placeholder="John Doe"
-                />
+            {/* First Name & Last Name */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  First Name
+                </label>
+                <div className="relative">
+                  <FiUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    name="firstName"
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    required
+                    className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-white"
+                    placeholder="John"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Last Name
+                </label>
+                <div className="relative">
+                  <FiUser className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    required
+                    className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-white"
+                    placeholder="Doe"
+                  />
+                </div>
               </div>
             </div>
 
@@ -142,20 +206,40 @@ export default function SignupPage() {
               </div>
             </div>
 
-            {/* Company */}
+            {/* Company Name */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Company
+                Company Name
               </label>
               <div className="relative">
-                <FiBuilding className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <FaBuilding className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  name="company"
-                  value={formData.company}
+                  name="companyName"
+                  value={formData.companyName}
                   onChange={handleChange}
+                  required
                   className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-white"
-                  placeholder="Acme Corp (Optional)"
+                  placeholder="Acme Corporation"
+                />
+              </div>
+            </div>
+
+            {/* Country */}
+            <div>
+              <label className="block text-sm font-medium text-gray-300 mb-2">
+                Country
+              </label>
+              <div className="relative">
+                <FaBuilding className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  name="country"
+                  value={formData.country}
+                  onChange={handleChange}
+                  required
+                  className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-white"
+                  placeholder="United States"
                 />
               </div>
             </div>
@@ -163,7 +247,7 @@ export default function SignupPage() {
             {/* Phone */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
-                Phone
+                Phone (Optional)
               </label>
               <div className="relative">
                 <FiPhone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -173,7 +257,7 @@ export default function SignupPage() {
                   value={formData.phone}
                   onChange={handleChange}
                   className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-white"
-                  placeholder="+1 (555) 000-0000 (Optional)"
+                  placeholder="+1 (555) 000-0000"
                 />
               </div>
             </div>
@@ -264,7 +348,7 @@ export default function SignupPage() {
               disabled={loading}
               className="w-full gradient-bg-primary text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Creating Account..." : "Sign Up"}
+              {loading ? "Creating Admin Account..." : "Create Admin Account"}
             </motion.button>
           </form>
 

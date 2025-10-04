@@ -93,9 +93,13 @@ export interface ContactForm {
 
 export interface AuthResponse {
   success: boolean;
+  message?: string;
+  data?: {
+    token?: string;
+    user?: User;
+  };
   token?: string;
   user?: User;
-  message?: string;
 }
 
 export interface Currency {

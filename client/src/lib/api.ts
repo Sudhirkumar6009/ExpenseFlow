@@ -54,18 +54,43 @@ class ApiClient {
   // Authentication
   async login(email: string, password: string, faceData?: any): Promise<AuthResponse> {
     const response = await this.client.post('/api/auth/login', { email, password, faceData });
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token);
+    if (response.data.success && response.data.data.token) {
+      localStorage.setItem('authToken', response.data.data.token);
+    }
+    return response.data;
+  }
+
+  async signupAdmin(
+    email: string,
+    password: string,
+    firstName: string,
+    lastName: string,
+    companyName: string,
+    country: string,
+    phone?: string,
+    defaultCurrency?: string
+  ): Promise<AuthResponse> {
+    const response = await this.client.post('/api/auth/register/admin', {
+      email,
+      password,
+      firstName,
+      lastName,
+      companyName,
+      country,
+      phone,
+      defaultCurrency
+    });
+    if (response.data.success && response.data.data.token) {
+      localStorage.setItem('authToken', response.data.data.token);
     }
     return response.data;
   }
 
   async signup(name: string, email: string, password: string, country: string, faceData?: any): Promise<AuthResponse> {
-    const response = await this.client.post('/api/auth/signup', { name, email, password, country, faceData });
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token);
-    }
-    return response.data;
+    // Legacy method - redirect to signupAdmin
+    const [firstName, ...lastNameParts] = name.split(' ');
+    const lastName = lastNameParts.join(' ');
+    return this.signupAdmin(email, password, firstName, lastName, 'My Company', country);
   }
 
   async logout(): Promise<void> {

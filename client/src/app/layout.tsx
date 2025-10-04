@@ -27,8 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.className} bg-gray-900 text-white antialiased`}>
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body
+        className={`${inter.className} bg-gray-900 text-white antialiased`}
+        suppressHydrationWarning
+      >
         <Header />
         <main className="pt-16 md:pt-20">{children}</main>
         <Footer />

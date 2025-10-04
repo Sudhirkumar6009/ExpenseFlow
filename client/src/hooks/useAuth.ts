@@ -15,9 +15,11 @@ export function useAuth() {
     setError(null);
     try {
       const response = await api.login(email, password, faceData);
-      if (response.success && response.user) {
-        setUser(response.user);
+      if (response.success && response.data?.user) {
+        setUser(response.data.user);
         setIsAuthenticated(true);
+        // Redirect to dashboard after successful login
+        window.location.href = '/dashboard';
       }
       return response;
     } catch (err: any) {
@@ -40,9 +42,11 @@ export function useAuth() {
     setError(null);
     try {
       const response = await api.signup(name, email, password, country, faceData);
-      if (response.success && response.user) {
-        setUser(response.user);
+      if (response.success && response.data?.user) {
+        setUser(response.data.user);
         setIsAuthenticated(true);
+        // Redirect to dashboard after successful signup
+        window.location.href = '/dashboard';
       }
       return response;
     } catch (err: any) {
