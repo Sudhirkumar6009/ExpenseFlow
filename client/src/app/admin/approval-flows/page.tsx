@@ -244,13 +244,13 @@ const ApprovalFlowManagementPage = () => {
           <h1 className="text-4xl font-bold mb-2">
             <span className="gradient-text-primary">Approval Management Flows</span>
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-400">
             Configure sequential approval workflows for expense processing
           </p>
         </div>
 
         {/* Actions Bar */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
@@ -277,14 +277,14 @@ const ApprovalFlowManagementPage = () => {
         {/* Approval Flows List */}
         <div className="space-y-4">
           {loading ? (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+            <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-12 text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-              <p className="mt-4 text-gray-600">Loading approval flows...</p>
+              <p className="mt-4 text-gray-400">Loading approval flows...</p>
             </div>
           ) : filteredFlows.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+            <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-12 text-center">
               <GitBranch className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-600">No approval flows found</p>
+              <p className="text-gray-400">No approval flows found</p>
               <button
                 onClick={handleCreateFlow}
                 className="mt-4 text-blue-600 hover:text-blue-700 font-medium"
@@ -296,12 +296,12 @@ const ApprovalFlowManagementPage = () => {
             filteredFlows.map((flow) => (
               <div
                 key={flow._id}
-                className="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
+                className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
                     <div className="flex items-center space-x-3 mb-2">
-                      <h3 className="text-xl font-semibold text-gray-900">
+                      <h3 className="text-xl font-semibold text-white">
                         {flow.name}
                       </h3>
                       {flow.isDefault && (
@@ -320,16 +320,16 @@ const ApprovalFlowManagementPage = () => {
                       </span>
                     </div>
                     {flow.description && (
-                      <p className="text-gray-600 mb-3">{flow.description}</p>
+                      <p className="text-gray-400 mb-3">{flow.description}</p>
                     )}
 
                     {/* Flow Details */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                       <div className="flex items-center space-x-2">
                         <FileText className="h-4 w-4 text-gray-400" />
-                        <span className="text-gray-600">
+                        <span className="text-gray-400">
                           Categories:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-white">
                             {flow.applicableCategories?.join(', ') || 'All'}
                           </span>
                         </span>
@@ -337,9 +337,9 @@ const ApprovalFlowManagementPage = () => {
                       {(flow.minAmount || flow.maxAmount) && (
                         <div className="flex items-center space-x-2">
                           <DollarSign className="h-4 w-4 text-gray-400" />
-                          <span className="text-gray-600">
+                          <span className="text-gray-400">
                             Amount:{' '}
-                            <span className="font-medium text-gray-900">
+                            <span className="font-medium text-white">
                               {flow.minAmount && `$${flow.minAmount}`}
                               {flow.minAmount && flow.maxAmount && ' - '}
                               {flow.maxAmount && `$${flow.maxAmount}`}
@@ -349,9 +349,9 @@ const ApprovalFlowManagementPage = () => {
                       )}
                       <div className="flex items-center space-x-2">
                         <Users className="h-4 w-4 text-gray-400" />
-                        <span className="text-gray-600">
+                        <span className="text-gray-400">
                           Approvers:{' '}
-                          <span className="font-medium text-gray-900">
+                          <span className="font-medium text-white">
                             {flow.approvers.length}
                           </span>
                         </span>
@@ -377,8 +377,8 @@ const ApprovalFlowManagementPage = () => {
 
                 {/* Approval Steps */}
                 {flow.approvers.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <p className="text-sm font-medium text-gray-700 mb-3">
+                  <div className="mt-4 pt-4 border-t border-gray-700">
+                    <p className="text-sm font-medium text-gray-300 mb-3">
                       Approval Steps:
                     </p>
                     <div className="flex items-center space-x-2 overflow-x-auto pb-2">
@@ -390,7 +390,7 @@ const ApprovalFlowManagementPage = () => {
                               <p className="text-xs text-blue-600 font-semibold mb-1">
                                 Step {approver.step}
                               </p>
-                              <p className="text-sm text-gray-900">
+                              <p className="text-sm text-white">
                                 {getUserName(approver.user)}
                               </p>
                             </div>
@@ -411,14 +411,14 @@ const ApprovalFlowManagementPage = () => {
       {/* Create/Edit Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full my-8">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h2 className="text-2xl font-bold text-gray-900">
+          <div className="bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full my-8">
+            <div className="flex items-center justify-between p-6 border-b border-gray-700">
+              <h2 className="text-2xl font-bold text-white">
                 {editingFlow ? 'Edit Approval Flow' : 'Create Approval Flow'}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-gray-400"
               >
                 <X className="h-6 w-6" />
               </button>
@@ -427,12 +427,12 @@ const ApprovalFlowManagementPage = () => {
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
               {/* Basic Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 className="text-lg font-semibold text-white">
                   Basic Information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Flow Name *
                     </label>
                     <input
@@ -446,7 +446,7 @@ const ApprovalFlowManagementPage = () => {
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Description
                     </label>
                     <textarea
@@ -470,7 +470,7 @@ const ApprovalFlowManagementPage = () => {
                         }
                         className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                       />
-                      <span className="text-sm text-gray-700">Set as Default</span>
+                      <span className="text-sm text-gray-300">Set as Default</span>
                     </label>
 
                     <label className="flex items-center space-x-2">
@@ -482,20 +482,20 @@ const ApprovalFlowManagementPage = () => {
                         }
                         className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                       />
-                      <span className="text-sm text-gray-700">Active</span>
+                      <span className="text-sm text-gray-300">Active</span>
                     </label>
                   </div>
                 </div>
               </div>
 
               {/* Applicable Conditions */}
-              <div className="space-y-4 pt-6 border-t border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div className="space-y-4 pt-6 border-t border-gray-700">
+                <h3 className="text-lg font-semibold text-white">
                   Applicable Conditions
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Categories
                     </label>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -525,14 +525,14 @@ const ApprovalFlowManagementPage = () => {
                             }}
                             className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                           />
-                          <span className="text-sm text-gray-700">{category}</span>
+                          <span className="text-sm text-gray-300">{category}</span>
                         </label>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Minimum Amount ($)
                     </label>
                     <input
@@ -548,7 +548,7 @@ const ApprovalFlowManagementPage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Maximum Amount ($)
                     </label>
                     <input
@@ -566,9 +566,9 @@ const ApprovalFlowManagementPage = () => {
               </div>
 
               {/* Approval Steps */}
-              <div className="space-y-4 pt-6 border-t border-gray-200">
+              <div className="space-y-4 pt-6 border-t border-gray-700">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <h3 className="text-lg font-semibold text-white">
                     Approval Steps (Sequential)
                   </h3>
                   <button
@@ -594,7 +594,7 @@ const ApprovalFlowManagementPage = () => {
                   {approvers.map((approver, index) => (
                     <div
                       key={index}
-                      className="flex items-center space-x-3 bg-gray-50 p-4 rounded-lg"
+                      className="flex items-center space-x-3 bg-gray-900/50 p-4 rounded-lg"
                     >
                       <div className="flex items-center justify-center h-10 w-10 rounded-full bg-blue-600 text-white font-semibold flex-shrink-0">
                         {index + 1}
@@ -633,11 +633,11 @@ const ApprovalFlowManagementPage = () => {
               </div>
 
               {/* Approval Rules */}
-              <div className="space-y-4 pt-6 border-t border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">Approval Rules</h3>
+              <div className="space-y-4 pt-6 border-t border-gray-700">
+                <h3 className="text-lg font-semibold text-white">Approval Rules</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Percentage Required (%)
                     </label>
                     <input
@@ -668,7 +668,7 @@ const ApprovalFlowManagementPage = () => {
                         }
                         className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
                       />
-                      <span className="text-sm text-gray-700">
+                      <span className="text-sm text-gray-300">
                         Require Sequential Approval
                       </span>
                     </label>
@@ -677,11 +677,11 @@ const ApprovalFlowManagementPage = () => {
               </div>
 
               {/* Form Actions */}
-              <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
+              <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-700">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-300 hover:bg-gray-900/50 transition-colors"
                 >
                   Cancel
                 </button>
