@@ -28,9 +28,14 @@ const MyExpensesPage = () => {
       setUser(userData);
 
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
       // Use submittedBy filter to match server API
       const data = await api.getExpenses({ submittedBy: userData.id });
       setExpenses(data);
+=======
+      const data = await api.getExpenses({ employeeId: userData.id });
+      setExpenses(Array.isArray(data) ? data : []);
+>>>>>>> Stashed changes
 =======
       const data = await api.getExpenses({ employeeId: userData.id });
       setExpenses(Array.isArray(data) ? data : []);
