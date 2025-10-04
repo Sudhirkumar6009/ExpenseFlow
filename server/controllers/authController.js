@@ -9,23 +9,25 @@ const generateToken = (id) => {
   });
 };
 
-// @desc    Register a new user
-// @route   POST /api/auth/register
+// @desc    Register Admin (First time signup - creates Company + Admin)
+// @route   POST /api/auth/register/admin
 // @access  Public
-exports.register = async (req, res) => {
+exports.registerAdmin = async (req, res) => {
   try {
     const {
       email,
       password,
       firstName,
       lastName,
-      role,
-      companyId,
       companyName,
+      country,
       defaultCurrency,
+<<<<<<< HEAD
       countryCode,
       managerId,
       department,
+=======
+>>>>>>> 0a2f64d3 (feat: Complete authentication system with MongoDB integration)
       phone
     } = req.body;
 
@@ -34,6 +36,13 @@ exports.register = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Please provide email and password'
+      });
+    }
+
+    if (!companyName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Company name is required for admin registration'
       });
     }
 
@@ -53,6 +62,7 @@ exports.register = async (req, res) => {
       });
     }
 
+<<<<<<< HEAD
     let company;
 
     // If companyId is provided, use existing company
@@ -109,41 +119,34 @@ exports.register = async (req, res) => {
         }
       });
     } else {
+=======
+    // Check if company with same name exists
+    const existingCompany = await Company.findOne({ name: companyName });
+    if (existingCompany) {
+>>>>>>> 0a2f64d3 (feat: Complete authentication system with MongoDB integration)
       return res.status(400).json({
         success: false,
-        message: 'Please provide either companyId (to join existing company) or companyName (to create new company)'
+        message: 'Company with this name already exists'
       });
     }
 
-    // Validate manager if provided
-    if (managerId) {
-      const manager = await User.findById(managerId);
-      if (!manager) {
-        return res.status(404).json({
-          success: false,
-          message: 'Manager not found'
-        });
+    // Create company with country's currency
+    const company = await Company.create({
+      name: companyName,
+      defaultCurrency: defaultCurrency || 'USD',
+      address: {
+        country: country
       }
-      
-      // Check if manager belongs to same company
-      if (manager.company.toString() !== company._id.toString()) {
-        return res.status(400).json({
-          success: false,
-          message: 'Manager must belong to the same company'
-        });
-      }
-    }
+    });
 
-    // Create user
+    // Create Admin user
     const user = await User.create({
       email: email.toLowerCase(),
       password,
       firstName,
       lastName,
-      role: role || 'Employee',
+      role: 'Admin',
       company: company._id,
-      manager: managerId || null,
-      department,
       phone
     });
 
@@ -153,12 +156,11 @@ exports.register = async (req, res) => {
     // Return user data without password
     const userData = await User.findById(user._id)
       .select('-password')
-      .populate('company', 'name defaultCurrency')
-      .populate('manager', 'firstName lastName email');
+      .populate('company', 'name defaultCurrency');
 
     res.status(201).json({
       success: true,
-      message: 'User registered successfully',
+      message: 'Admin registered successfully. Company created.',
       data: {
         user: userData,
         token
@@ -166,7 +168,7 @@ exports.register = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Registration error:', error);
+    console.error('Admin registration error:', error);
     
     // Handle mongoose validation errors
     if (error.name === 'ValidationError') {

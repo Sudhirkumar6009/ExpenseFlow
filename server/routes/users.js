@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getUsers,
   getUser,
+  createUser,
   updateUser,
   deleteUser,
   getUsersByManager
@@ -14,6 +15,9 @@ router.use(protect);
 
 // Get all users (Admin and Manager can see all users)
 router.get('/', authorize('Admin', 'Manager'), getUsers);
+
+// Create new user (Manager/Employee) - Admin only
+router.post('/', authorize('Admin'), createUser);
 
 // Get users by manager
 router.get('/manager/:managerId', getUsersByManager);

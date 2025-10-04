@@ -1,5 +1,116 @@
 const { User, Company } = require('../models');
 
+// @desc    Create new user (Manager/Employee) - Admin only
+// @route   POST /api/users
+// @access  Private (Admin)
+exports.createUser = async (req, res) => {
+  try {
+    const {
+      email,
+      password,
+      firstName,
+      lastName,
+      role,
+      managerId,
+      department,
+      phone
+    } = req.body;
+
+    // Validation
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide email and password'
+      });
+    }
+
+    if (!role || !['Manager', 'Employee'].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Role must be either Manager or Employee'
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters'
+      });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'User with this email already exists'
+      });
+    }
+
+    // Validate manager if provided
+    if (managerId) {
+      const manager = await User.findById(managerId);
+      if (!manager) {
+        return res.status(404).json({
+          success: false,
+          message: 'Manager not found'
+        });
+      }
+      
+      // Check if manager belongs to same company
+      if (manager.company.toString() !== req.user.company._id.toString()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Manager must belong to the same company'
+        });
+      }
+    }
+
+    // Create user in Admin's company
+    const user = await User.create({
+      email: email.toLowerCase(),
+      password,
+      firstName,
+      lastName,
+      role,
+      company: req.user.company._id,
+      manager: managerId || null,
+      department,
+      phone
+    });
+
+    // Return user data without password
+    const userData = await User.findById(user._id)
+      .select('-password')
+      .populate('company', 'name defaultCurrency')
+      .populate('manager', 'firstName lastName email');
+
+    res.status(201).json({
+      success: true,
+      message: `${role} created successfully`,
+      data: userData
+    });
+
+  } catch (error) {
+    console.error('Create user error:', error);
+    
+    // Handle mongoose validation errors
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(err => err.message);
+      return res.status(400).json({
+        success: false,
+        message: messages.join(', ')
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Server error during user creation',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
 // @desc    Get all users in company
 // @route   GET /api/users
 // @access  Private (Admin, Manager)

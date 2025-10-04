@@ -9,16 +9,26 @@
     "test": "jest"
   },
   "dependencies": {
+<<<<<<< HEAD
     "axios": "^1.12.2",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
+=======
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "critters": "^0.0.23",
+>>>>>>> 0a2f64d3 (feat: Complete authentication system with MongoDB integration)
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-validator": "^7.0.1",
     "jsonwebtoken": "^9.0.2",
+<<<<<<< HEAD
     "mongoose": "^7.5.0",
     "multer": "^2.0.2",
     "tesseract.js": "^6.0.1"
+=======
+    "mongoose": "^7.5.0"
+>>>>>>> 0a2f64d3 (feat: Complete authentication system with MongoDB integration)
   },
   "devDependencies": {
     "jest": "^29.6.4",
