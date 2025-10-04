@@ -208,11 +208,18 @@ export interface TeamMember {
 
 export interface DashboardStats {
   totalExpenses: number;
-  pendingApprovals: number;
+  pendingExpenses: number;
+  pendingApprovals?: number | any[];
   approvedExpenses: number;
   rejectedExpenses: number;
   totalAmount: number;
-  currency: string;
+  pendingAmount: number;
+  approvedAmount: number;
+  rejectedAmount: number;
+  currency?: string;
+  recentExpenses: any[];
+  teamStats?: any;
+  companyStats?: any;
 }
 
 export type Theme = 'light' | 'dark';

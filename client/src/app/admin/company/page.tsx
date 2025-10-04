@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import PanelLayout from '@/components/layout/PanelLayout';
 import { Building2, Save, Mail, Phone, MapPin, DollarSign } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -114,20 +113,17 @@ const CompanyManagementPage = () => {
 
   if (loading) {
     return (
-      <PanelLayout role="Admin">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <p className="mt-4 text-gray-600">Loading company information...</p>
-          </div>
+      <div className="max-w-4xl mx-auto">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <p className="mt-4 text-gray-600">Loading company information...</p>
         </div>
-      </PanelLayout>
+      </div>
     );
   }
 
   return (
-    <PanelLayout role="Admin">
-      <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
                     <h1 className="text-4xl font-bold mb-2">
@@ -398,7 +394,6 @@ const CompanyManagementPage = () => {
           </div>
         </form>
       </div>
-    </PanelLayout>
   );
 };
 

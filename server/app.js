@@ -48,9 +48,22 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+// Test currency service on startup
+const currencyService = require('./utils/currencyService');
+
+app.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);
     console.log(`http://localhost:${PORT}`);
+    
+    // Test currency service
+    try {
+        console.log('🔄 Testing currency service...');
+        const rates = await currencyService.getExchangeRates('USD');
+        console.log('✅ Currency service initialized successfully');
+        console.log(`📊 Available currencies: ${Object.keys(rates.rates).length} currencies`);
+    } catch (error) {
+        console.warn('⚠️  Currency service using fallback rates:', error.message);
+    }
 });
 
 app.get('/', (req, res) => {

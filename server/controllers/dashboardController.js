@@ -8,6 +8,22 @@ exports.getDashboardStats = async (req, res) => {
     const { userId, role } = req.query;
     const user = req.user;
 
+    // Validate user
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User not authenticated'
+      });
+    }
+
+    // Validate user has company
+    if (!user.company || !user.company._id) {
+      return res.status(400).json({
+        success: false,
+        message: 'User has no associated company'
+      });
+    }
+
     let stats = {
       totalExpenses: 0,
       pendingExpenses: 0,

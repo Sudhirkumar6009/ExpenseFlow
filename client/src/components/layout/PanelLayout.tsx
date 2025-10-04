@@ -43,33 +43,55 @@ const PanelLayout: React.FC<PanelLayoutProps> = ({ children, role }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
     const fetchUserInfo = async () => {
       try {
+        setLoading(true);
+        setError(null);
+        
+        // Check if user is authenticated
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+          console.log('PanelLayout - No auth token found, redirecting to login');
+          router.push('/auth/login');
+          return;
+        }
+
         const userData = await api.getCurrentUser();
-        console.log('PanelLayout - Fetched user data:', userData); // Debug log
-        console.log('PanelLayout - User role:', userData.role); // Debug log
-        console.log('PanelLayout - Expected role:', role); // Debug log
+        console.log('PanelLayout - Fetched user data:', userData);
+        console.log('PanelLayout - User role:', userData.role);
+        console.log('PanelLayout - Expected role:', role);
         
         // Check if user has the correct role for this panel
         if (userData.role !== role) {
-          console.log('PanelLayout - Role mismatch, redirecting...'); // Debug log
-          // Redirect to correct panel
+          console.log('PanelLayout - Role mismatch, redirecting...');
+          // Redirect to correct panel based on user's actual role
           const redirectPath = userData.role === 'Admin' ? '/admin' : 
                               userData.role === 'Manager' ? '/manager' : '/employee';
-          console.log('PanelLayout - Redirecting to:', redirectPath); // Debug log
+          console.log('PanelLayout - Redirecting to:', redirectPath);
           router.push(redirectPath);
           return;
         }
         
-        console.log('PanelLayout - Role matches, setting user info'); // Debug log
+        console.log('PanelLayout - Role matches, setting user info');
         setUserInfo(userData as any);
-      } catch (error) {
+        setLoading(false);
+      } catch (error: any) {
         console.error('PanelLayout - Error fetching user:', error);
-        router.push('/auth/login');
+        setError(error?.response?.data?.message || 'Failed to load user data');
+        
+        // If unauthorized (401), redirect to login
+        if (error?.response?.status === 401) {
+          localStorage.removeItem('authToken');
+          router.push('/auth/login');
+        } else {
+          setLoading(false);
+        }
       }
     };
 
@@ -147,6 +169,41 @@ const PanelLayout: React.FC<PanelLayoutProps> = ({ children, role }) => {
         return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
     }
   };
+
+  // Show loading state while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+          <p className="mt-4 text-gray-300">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state if authentication failed
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-500 text-xl mb-4">⚠️</div>
+          <p className="text-gray-300">{error}</p>
+          <button
+            onClick={() => router.push('/auth/login')}
+            className="mt-4 px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          >
+            Go to Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render panel if user info is not loaded
+  if (!userInfo) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">

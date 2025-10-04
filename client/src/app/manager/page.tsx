@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import PanelLayout from '@/components/layout/PanelLayout';
 import Link from 'next/link';
 import api from '@/lib/api';
 import {
@@ -104,17 +103,14 @@ const ManagerDashboardPage = () => {
 
   if (loading) {
     return (
-      <PanelLayout role="Manager">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        </div>
-      </PanelLayout>
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
     );
   }
 
   return (
-    <PanelLayout role="Manager">
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20 rounded-lg p-6">
           <h2 className="text-2xl font-bold text-white mb-2">
             Welcome, {user?.firstName || 'Manager'}!
@@ -210,7 +206,6 @@ const ManagerDashboardPage = () => {
           </div>
         )}
       </div>
-    </PanelLayout>
   );
 };
 
