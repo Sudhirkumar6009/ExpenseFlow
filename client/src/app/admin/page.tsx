@@ -169,21 +169,21 @@ const AdminDashboardPage = () => {
     switch (status) {
       case 'Approved':
         return (
-          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/30">
             <CheckCircle className="h-3 w-3 mr-1" />
             Approved
           </span>
         );
       case 'Rejected':
         return (
-          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30">
             <XCircle className="h-3 w-3 mr-1" />
             Rejected
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">
+          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
             <AlertCircle className="h-3 w-3 mr-1" />
             Pending
           </span>
@@ -196,8 +196,8 @@ const AdminDashboardPage = () => {
       <AdminLayout>
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            <p className="mt-4 text-gray-600">Loading dashboard...</p>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+            <p className="mt-4 text-gray-300">Loading dashboard...</p>
           </div>
         </div>
       </AdminLayout>
@@ -209,10 +209,10 @@ const AdminDashboardPage = () => {
       <div className="max-w-7xl mx-auto">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Admin Dashboard
+          <h1 className="text-4xl font-bold mb-2">
+            <span className="gradient-text-primary">Admin Dashboard</span>
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-400">
             Welcome back! Here's an overview of your organization
           </p>
         </div>
@@ -220,105 +220,105 @@ const AdminDashboardPage = () => {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {/* Total Users */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-blue-500/30 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Users</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="text-sm text-gray-400">Total Users</p>
+                <p className="text-3xl font-bold text-white mt-1">
                   {stats.totalUsers}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
                   {stats.totalManagers} Managers, {stats.totalEmployees} Employees
                 </p>
               </div>
-              <Users className="h-12 w-12 text-blue-600 opacity-20" />
+              <Users className="h-12 w-12 text-blue-500 opacity-30" />
             </div>
           </div>
 
           {/* Total Expenses */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-green-500/30 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Expenses</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="text-sm text-gray-400">Total Expenses</p>
+                <p className="text-3xl font-bold text-white mt-1">
                   {stats.totalExpenses}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
                   {stats.pendingExpenses} Pending
                 </p>
               </div>
-              <Receipt className="h-12 w-12 text-green-600 opacity-20" />
+              <Receipt className="h-12 w-12 text-green-500 opacity-30" />
             </div>
           </div>
 
           {/* Total Amount */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-purple-500/30 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Amount</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="text-sm text-gray-400">Total Amount</p>
+                <p className="text-3xl font-bold text-white mt-1">
                   ${stats.totalAmount.toFixed(0)}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
                   ${stats.approvedAmount.toFixed(0)} Approved
                 </p>
               </div>
-              <DollarSign className="h-12 w-12 text-purple-600 opacity-20" />
+              <DollarSign className="h-12 w-12 text-purple-500 opacity-30" />
             </div>
           </div>
 
           {/* Approval Flows */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-orange-500/30 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Approval Flows</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
+                <p className="text-sm text-gray-400">Approval Flows</p>
+                <p className="text-3xl font-bold text-white mt-1">
                   {stats.totalApprovalFlows}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">Active workflows</p>
               </div>
-              <GitBranch className="h-12 w-12 text-orange-600 opacity-20" />
+              <GitBranch className="h-12 w-12 text-orange-500 opacity-30" />
             </div>
           </div>
         </div>
 
         {/* Expense Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-yellow-500/30 transition-all duration-300">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Pending</h3>
-              <AlertCircle className="h-6 w-6 text-yellow-600" />
+              <h3 className="text-lg font-semibold text-white">Pending</h3>
+              <AlertCircle className="h-6 w-6 text-yellow-500" />
             </div>
-            <p className="text-3xl font-bold text-yellow-600">
+            <p className="text-3xl font-bold text-yellow-500">
               {stats.pendingExpenses}
             </p>
-            <p className="text-sm text-gray-600 mt-2">
+            <p className="text-sm text-gray-400 mt-2">
               Awaiting approval
             </p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-green-500/30 transition-all duration-300">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Approved</h3>
-              <CheckCircle className="h-6 w-6 text-green-600" />
+              <h3 className="text-lg font-semibold text-white">Approved</h3>
+              <CheckCircle className="h-6 w-6 text-green-500" />
             </div>
-            <p className="text-3xl font-bold text-green-600">
+            <p className="text-3xl font-bold text-green-500">
               {stats.approvedExpenses}
             </p>
-            <p className="text-sm text-gray-600 mt-2">
+            <p className="text-sm text-gray-400 mt-2">
               Successfully processed
             </p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-red-500/30 transition-all duration-300">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Rejected</h3>
-              <XCircle className="h-6 w-6 text-red-600" />
+              <h3 className="text-lg font-semibold text-white">Rejected</h3>
+              <XCircle className="h-6 w-6 text-red-500" />
             </div>
-            <p className="text-3xl font-bold text-red-600">
+            <p className="text-3xl font-bold text-red-500">
               {stats.rejectedExpenses}
             </p>
-            <p className="text-sm text-gray-600 mt-2">
+            <p className="text-sm text-gray-400 mt-2">
               Not approved
             </p>
           </div>
@@ -326,13 +326,13 @@ const AdminDashboardPage = () => {
 
         {/* Quick Actions */}
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
+          <h2 className="text-2xl font-bold text-white mb-4">Quick Actions</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {quickActions.map((action, index) => (
               <Link
                 key={index}
                 href={action.href}
-                className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow group"
+                className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/20 transition-all duration-300 group"
               >
                 <div className="flex items-center space-x-4">
                   <div
@@ -341,14 +341,14 @@ const AdminDashboardPage = () => {
                     <action.icon className="h-6 w-6 text-white" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                    <h3 className="font-semibold text-white group-hover:text-blue-400 transition-colors">
                       {action.title}
                     </h3>
-                    <p className="text-sm text-gray-600 mt-1">
+                    <p className="text-sm text-gray-400 mt-1">
                       {action.description}
                     </p>
                   </div>
-                  <ArrowRight className="h-5 w-5 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                  <ArrowRight className="h-5 w-5 text-gray-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
                 </div>
               </Link>
             ))}
@@ -356,64 +356,64 @@ const AdminDashboardPage = () => {
         </div>
 
         {/* Recent Expenses */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <h2 className="text-xl font-bold text-gray-900">Recent Expenses</h2>
+        <div className="glass-dark rounded-lg border border-gray-700/50">
+          <div className="flex items-center justify-between p-6 border-b border-gray-700/50">
+            <h2 className="text-2xl font-bold text-white">Recent Expenses</h2>
             <Link
               href="/admin/expenses"
-              className="text-blue-600 hover:text-blue-700 font-medium text-sm flex items-center"
+              className="text-blue-400 hover:text-blue-300 font-medium text-sm flex items-center group"
             >
               View All
-              <ArrowRight className="h-4 w-4 ml-1" />
+              <ArrowRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
           {recentExpenses.length === 0 ? (
             <div className="p-12 text-center">
-              <Receipt className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-600">No expenses yet</p>
+              <Receipt className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+              <p className="text-gray-400">No expenses yet</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50">
+                <thead className="bg-gray-800/50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
                       Expense
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
                       Submitted By
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
                       Amount
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
                       Date
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase">
                       Status
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="divide-y divide-gray-700/50">
                   {recentExpenses.map((expense) => (
-                    <tr key={expense._id} className="hover:bg-gray-50">
+                    <tr key={expense._id} className="hover:bg-white/5 transition-colors">
                       <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-white">
                           {expense.title}
                         </div>
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-gray-400">
                           {expense.category}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                         {expense.submittedBy?.firstName}{' '}
                         {expense.submittedBy?.lastName}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-white">
                         {expense.currency} {expense.amount.toFixed(2)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
                         {new Date(expense.date).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
