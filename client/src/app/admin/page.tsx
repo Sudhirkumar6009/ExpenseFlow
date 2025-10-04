@@ -1,130 +1,257 @@
-'use client';
+'use client';'use client';
 
-import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/admin/AdminLayout';
-import Link from 'next/link';
-import {
-  Users,
-  GitBranch,
-  Building2,
-  Receipt,
-  TrendingUp,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  ArrowRight,
+
+
+import React, { useState, useEffect } from 'react';import React, { useState, useEffect } from 'react';
+
+import PanelLayout from '@/components/layout/PanelLayout';import AdminLayout from '@/components/admin/AdminLayout';
+
+import Link from 'next/link';import Link from 'next/link';
+
+import {import {
+
+  Users,  Users,
+
+  GitBranch,  GitBranch,
+
+  Building2,  Building2,
+
+  Receipt,  Receipt,
+
+  CheckCircle,  TrendingUp,
+
+  XCircle,  CheckCircle,
+
+  Clock,  XCircle,
+
+  DollarSign,  AlertCircle,
+
+} from 'lucide-react';  ArrowRight,
+
   DollarSign,
-  Calendar,
-} from 'lucide-react';
-import api from '@/lib/api';
 
-interface DashboardStats {
-  totalUsers: number;
-  totalManagers: number;
+interface DashboardStats {  Calendar,
+
+  totalUsers: number;} from 'lucide-react';
+
+  totalManagers: number;import api from '@/lib/api';
+
   totalEmployees: number;
-  totalExpenses: number;
-  pendingExpenses: number;
+
+  totalExpenses: number;interface DashboardStats {
+
+  pendingExpenses: number;  totalUsers: number;
+
+  approvedExpenses: number;  totalManagers: number;
+
+  rejectedExpenses: number;  totalEmployees: number;
+
+  totalAmount: number;  totalExpenses: number;
+
+}  pendingExpenses: number;
+
   approvedExpenses: number;
-  rejectedExpenses: number;
-  totalAmount: number;
-  approvedAmount: number;
-  totalApprovalFlows: number;
-}
 
-interface RecentActivity {
-  _id: string;
-  type: 'expense' | 'user' | 'approval';
-  title: string;
-  description: string;
-  timestamp: string;
-  status?: string;
-}
+const AdminDashboardPage = () => {  rejectedExpenses: number;
 
-const AdminDashboardPage = () => {
-  const [stats, setStats] = useState<DashboardStats>({
-    totalUsers: 0,
-    totalManagers: 0,
-    totalEmployees: 0,
+  const [stats, setStats] = useState<DashboardStats>({  totalAmount: number;
+
+    totalUsers: 0,  approvedAmount: number;
+
+    totalManagers: 0,  totalApprovalFlows: number;
+
+    totalEmployees: 0,}
+
     totalExpenses: 0,
-    pendingExpenses: 0,
-    approvedExpenses: 0,
-    rejectedExpenses: 0,
-    totalAmount: 0,
-    approvedAmount: 0,
-    totalApprovalFlows: 0,
-  });
-  const [recentExpenses, setRecentExpenses] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    pendingExpenses: 0,interface RecentActivity {
 
-  const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      const [usersResponse, expensesResponse, flowsResponse] = await Promise.all([
-        api.getUsers(''),
+    approvedExpenses: 0,  _id: string;
+
+    rejectedExpenses: 0,  type: 'expense' | 'user' | 'approval';
+
+    totalAmount: 0,  title: string;
+
+  });  description: string;
+
+  timestamp: string;
+
+  const statCards = [  status?: string;
+
+    {}
+
+      title: 'Total Users',
+
+      value: stats.totalUsers,const AdminDashboardPage = () => {
+
+      icon: Users,  const [stats, setStats] = useState<DashboardStats>({
+
+      color: 'from-blue-500 to-cyan-500',    totalUsers: 0,
+
+      link: '/admin/users',    totalManagers: 0,
+
+    },    totalEmployees: 0,
+
+    {    totalExpenses: 0,
+
+      title: 'Total Expenses',    pendingExpenses: 0,
+
+      value: stats.totalExpenses,    approvedExpenses: 0,
+
+      icon: Receipt,    rejectedExpenses: 0,
+
+      color: 'from-purple-500 to-pink-500',    totalAmount: 0,
+
+      link: '/admin/expenses',    approvedAmount: 0,
+
+    },    totalApprovalFlows: 0,
+
+    {  });
+
+      title: 'Pending',  const [recentExpenses, setRecentExpenses] = useState<any[]>([]);
+
+      value: stats.pendingExpenses,  const [loading, setLoading] = useState(true);
+
+      icon: Clock,
+
+      color: 'from-yellow-500 to-orange-500',  useEffect(() => {
+
+    },    fetchDashboardData();
+
+    {  }, []);
+
+      title: 'Approved',
+
+      value: stats.approvedExpenses,  const fetchDashboardData = async () => {
+
+      icon: CheckCircle,    try {
+
+      color: 'from-green-500 to-emerald-500',      setLoading(true);
+
+    },      const [usersResponse, expensesResponse, flowsResponse] = await Promise.all([
+
+  ];        api.getUsers(''),
+
         api.getExpenses({}),
-        api.getApprovalFlows(''),
-      ]);
 
-      const users = usersResponse.data || usersResponse;
-      const expenses = expensesResponse.data || expensesResponse;
-      const flows = flowsResponse.data || flowsResponse;
+  return (        api.getApprovalFlows(''),
+
+    <PanelLayout role="Admin">      ]);
+
+      <div className="space-y-6">
+
+        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-lg p-6">      const users = usersResponse.data || usersResponse;
+
+          <h2 className="text-2xl font-bold text-white mb-2">Welcome to Admin Dashboard</h2>      const expenses = expensesResponse.data || expensesResponse;
+
+          <p className="text-gray-400">Manage users, configure approval workflows, and oversee all expenses</p>      const flows = flowsResponse.data || flowsResponse;
+
+        </div>
 
       // Calculate stats
-      const totalUsers = Array.isArray(users) ? users.length : 0;
-      const totalManagers = Array.isArray(users)
-        ? users.filter((u: any) => u.role === 'Manager').length
-        : 0;
-      const totalEmployees = Array.isArray(users)
-        ? users.filter((u: any) => u.role === 'Employee').length
-        : 0;
 
-      const totalExpenses = Array.isArray(expenses) ? expenses.length : 0;
-      const pendingExpenses = Array.isArray(expenses)
-        ? expenses.filter((e: any) => e.status === 'Pending').length
-        : 0;
-      const approvedExpenses = Array.isArray(expenses)
-        ? expenses.filter((e: any) => e.status === 'Approved').length
-        : 0;
-      const rejectedExpenses = Array.isArray(expenses)
-        ? expenses.filter((e: any) => e.status === 'Rejected').length
-        : 0;
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">      const totalUsers = Array.isArray(users) ? users.length : 0;
+
+          {statCards.map((stat, index) => (      const totalManagers = Array.isArray(users)
+
+            <Link        ? users.filter((u: any) => u.role === 'Manager').length
+
+              key={index}        : 0;
+
+              href={stat.link || '#'}      const totalEmployees = Array.isArray(users)
+
+              className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-6 hover:bg-gray-800/70 transition-all"        ? users.filter((u: any) => u.role === 'Employee').length
+
+            >        : 0;
+
+              <div className="flex items-center justify-between">
+
+                <div>      const totalExpenses = Array.isArray(expenses) ? expenses.length : 0;
+
+                  <p className="text-gray-400 text-sm font-medium mb-1">{stat.title}</p>      const pendingExpenses = Array.isArray(expenses)
+
+                  <p className="text-3xl font-bold text-white">{stat.value}</p>        ? expenses.filter((e: any) => e.status === 'Pending').length
+
+                </div>        : 0;
+
+                <div className={`w-14 h-14 rounded-lg bg-gradient-to-br ${stat.color} flex items-center justify-center`}>      const approvedExpenses = Array.isArray(expenses)
+
+                  <stat.icon className="w-7 h-7 text-white" />        ? expenses.filter((e: any) => e.status === 'Approved').length
+
+                </div>        : 0;
+
+              </div>      const rejectedExpenses = Array.isArray(expenses)
+
+            </Link>        ? expenses.filter((e: any) => e.status === 'Rejected').length
+
+          ))}        : 0;
+
+        </div>
 
       const totalAmount = Array.isArray(expenses)
-        ? expenses.reduce((sum: number, e: any) => sum + (e.amount || 0), 0)
-        : 0;
-      const approvedAmount = Array.isArray(expenses)
-        ? expenses
-            .filter((e: any) => e.status === 'Approved')
-            .reduce((sum: number, e: any) => sum + (e.amount || 0), 0)
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">        ? expenses.reduce((sum: number, e: any) => sum + (e.amount || 0), 0)
+
+          <Link href="/admin/users" className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-6 hover:bg-gray-800/70 transition-all group">        : 0;
+
+            <Users className="w-10 h-10 text-blue-400 mb-3 group-hover:scale-110 transition-transform" />      const approvedAmount = Array.isArray(expenses)
+
+            <h3 className="text-white font-semibold mb-1">Manage Users</h3>        ? expenses
+
+            <p className="text-gray-400 text-sm">Create employees & managers</p>            .filter((e: any) => e.status === 'Approved')
+
+          </Link>            .reduce((sum: number, e: any) => sum + (e.amount || 0), 0)
+
         : 0;
 
-      const totalApprovalFlows = Array.isArray(flows) ? flows.length : 0;
+          <Link href="/admin/approval-flows" className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-6 hover:bg-gray-800/70 transition-all group">
 
-      setStats({
-        totalUsers,
+            <GitBranch className="w-10 h-10 text-purple-400 mb-3 group-hover:scale-110 transition-transform" />      const totalApprovalFlows = Array.isArray(flows) ? flows.length : 0;
+
+            <h3 className="text-white font-semibold mb-1">Approval Flows</h3>
+
+            <p className="text-gray-400 text-sm">Configure workflows</p>      setStats({
+
+          </Link>        totalUsers,
+
         totalManagers,
-        totalEmployees,
-        totalExpenses,
-        pendingExpenses,
-        approvedExpenses,
-        rejectedExpenses,
-        totalAmount,
-        approvedAmount,
-        totalApprovalFlows,
-      });
 
-      // Get recent expenses
-      if (Array.isArray(expenses)) {
-        const sorted = [...expenses]
-          .sort(
-            (a: any, b: any) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          <Link href="/admin/company" className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-6 hover:bg-gray-800/70 transition-all group">        totalEmployees,
+
+            <Building2 className="w-10 h-10 text-green-400 mb-3 group-hover:scale-110 transition-transform" />        totalExpenses,
+
+            <h3 className="text-white font-semibold mb-1">Company Settings</h3>        pendingExpenses,
+
+            <p className="text-gray-400 text-sm">Manage company details</p>        approvedExpenses,
+
+          </Link>        rejectedExpenses,
+
+        totalAmount,
+
+          <Link href="/admin/expenses" className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-6 hover:bg-gray-800/70 transition-all group">        approvedAmount,
+
+            <Receipt className="w-10 h-10 text-yellow-400 mb-3 group-hover:scale-110 transition-transform" />        totalApprovalFlows,
+
+            <h3 className="text-white font-semibold mb-1">All Expenses</h3>      });
+
+            <p className="text-gray-400 text-sm">View and override approvals</p>
+
+          </Link>      // Get recent expenses
+
+        </div>      if (Array.isArray(expenses)) {
+
+      </div>        const sorted = [...expenses]
+
+    </PanelLayout>          .sort(
+
+  );            (a: any, b: any) =>
+
+};              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+
           )
-          .slice(0, 5);
+
+export default AdminDashboardPage;          .slice(0, 5);
+
         setRecentExpenses(sorted);
       }
     } catch (error) {

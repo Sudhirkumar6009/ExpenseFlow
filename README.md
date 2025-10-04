@@ -1,8 +1,32 @@
 # Expense Management System with Advanced Approval Workflows
 
-A comprehensive expense management system built with Node.js, Express, MongoDB, and modern APIs. Features include multi-level approvals, OCR receipt processing, multi-currency support, and conditional approval rules.
+A comprehensive expense management system built with Node.js, Express, MongoDB, Next.js and modern APIs. Features include multi-level approvals, OCR receipt processing, multi-currency support, role-based panels, and conditional approval rules.
 
 **🏆 Built for Odoo Hackathon Virtual Rounds**
+
+## 🎯 Three Role-Based Panels
+
+### 👨‍💼 Admin Panel (`/admin`)
+- **Full system control** - Create company on first signup
+- **User Management** - Create Employees & Managers, assign roles, define manager relationships
+- **Approval Flow Configuration** - Set up sequential/conditional workflows
+- **Company Settings** - Manage currency, country settings
+- **Override Approvals** - Emergency approval capability
+- **View All Expenses** - Complete expense oversight
+
+### 👔 Manager Panel (`/manager`)
+- **Pending Approvals** - Review and approve/reject team expenses
+- **Team Expenses** - View all team member expenses (in company currency)
+- **My Expenses** - Submit and track own expenses
+- **Approval with Comments** - Provide feedback on decisions
+- **Escalation Support** - Follow approval rules and sequences
+
+### 👤 Employee Panel (`/employee`)
+- **Submit Expenses** - Create expense claims with amount, category, description, date
+- **Multi-Currency Support** - Submit expenses in any currency
+- **Expense History** - View approved/rejected expenses
+- **Approval Status** - Track expense through approval workflow
+- **Receipt Upload** - OCR-powered receipt processing
 
 ---
 

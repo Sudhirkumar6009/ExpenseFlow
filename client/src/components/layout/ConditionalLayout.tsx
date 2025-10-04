@@ -11,8 +11,11 @@ export default function ConditionalLayout({
 }) {
   const pathname = usePathname();
   
-  // Hide Header and Footer for admin panel and dashboard routes
-  const hideLayout = pathname?.startsWith('/admin') || pathname?.startsWith('/dashboard');
+  // Hide Header and Footer for admin, manager, and employee panel routes
+  const hideLayout = 
+    pathname?.startsWith('/admin') || 
+    pathname?.startsWith('/manager') || 
+    pathname?.startsWith('/employee');
 
   return (
     <>

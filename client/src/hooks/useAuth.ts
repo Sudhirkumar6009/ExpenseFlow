@@ -19,12 +19,14 @@ export function useAuth() {
         setUser(response.data.user);
         setIsAuthenticated(true);
         
-        // Redirect based on user role
+        // Redirect based on user role to correct panel
         const userRole = response.data.user.role;
         if (userRole === 'Admin') {
           window.location.href = '/admin';
+        } else if (userRole === 'Manager') {
+          window.location.href = '/manager';
         } else {
-          window.location.href = '/dashboard';
+          window.location.href = '/employee';
         }
       }
       return response;
@@ -52,12 +54,14 @@ export function useAuth() {
         setUser(response.data.user);
         setIsAuthenticated(true);
         
-        // Redirect based on user role
+        // Redirect based on user role to correct panel
         const userRole = response.data.user.role;
         if (userRole === 'Admin') {
           window.location.href = '/admin';
+        } else if (userRole === 'Manager') {
+          window.location.href = '/manager';
         } else {
-          window.location.href = '/dashboard';
+          window.location.href = '/employee';
         }
       }
       return response;
