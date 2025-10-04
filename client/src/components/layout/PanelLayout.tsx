@@ -23,7 +23,7 @@ import api from '@/lib/api';
 
 interface PanelLayoutProps {
   children: React.ReactNode;
-  role: 'Admin' | 'Manager' | 'Employee';
+  role: 'Admin' | 'CFO' | 'Manager' | 'Employee';
 }
 
 interface UserInfo {
@@ -72,6 +72,7 @@ const PanelLayout: React.FC<PanelLayoutProps> = ({ children, role }) => {
           console.log('PanelLayout - Role mismatch, redirecting...');
           // Redirect to correct panel based on user's actual role
           const redirectPath = userData.role === 'Admin' ? '/admin' : 
+                              userData.role === 'CFO' ? '/cfo' :
                               userData.role === 'Manager' ? '/manager' : '/employee';
           console.log('PanelLayout - Redirecting to:', redirectPath);
           router.push(redirectPath);
@@ -107,6 +108,13 @@ const PanelLayout: React.FC<PanelLayoutProps> = ({ children, role }) => {
           { name: 'User Management', href: '/admin/users', icon: Users },
           { name: 'Approval Flows', href: '/admin/approval-flows', icon: GitBranch },
           { name: 'All Expenses', href: '/admin/expenses', icon: Receipt },
+        ];
+      case 'CFO':
+        return [
+          { name: 'Dashboard', href: '/cfo', icon: LayoutDashboard },
+          { name: 'All Expenses', href: '/cfo/expenses', icon: Receipt },
+          { name: 'Pending Approvals', href: '/cfo/approvals', icon: Clock },
+          { name: 'Reports', href: '/cfo/reports', icon: FileText },
         ];
       case 'Manager':
         return [

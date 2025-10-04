@@ -2,7 +2,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  role: 'Admin' | 'Manager' | 'Employee';
+  role: 'Admin' | 'CFO' | 'Manager' | 'Employee';
   companyId: string;
   managerId?: string;
   createdAt: string;

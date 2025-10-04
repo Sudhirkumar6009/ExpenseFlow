@@ -27,11 +27,17 @@ const MyExpensesPage = () => {
       const userData = await api.getCurrentUser();
       setUser(userData);
 
+<<<<<<< Updated upstream
       // Use submittedBy filter to match server API
       const data = await api.getExpenses({ submittedBy: userData.id });
       setExpenses(data);
+=======
+      const data = await api.getExpenses({ employeeId: userData.id });
+      setExpenses(Array.isArray(data) ? data : []);
+>>>>>>> Stashed changes
     } catch (error) {
       console.error('Error fetching expenses:', error);
+      setExpenses([]);
     } finally {
       setLoading(false);
     }
@@ -80,10 +86,10 @@ const MyExpensesPage = () => {
   };
 
   const stats = {
-    total: expenses.length,
-    pending: expenses.filter((e) => e.status === 'Pending').length,
-    approved: expenses.filter((e) => e.status === 'Approved').length,
-    rejected: expenses.filter((e) => e.status === 'Rejected').length,
+    total: expenses?.length || 0,
+    pending: expenses?.filter((e) => e.status === 'Pending').length || 0,
+    approved: expenses?.filter((e) => e.status === 'Approved').length || 0,
+    rejected: expenses?.filter((e) => e.status === 'Rejected').length || 0,
   };
 
   if (loading) {
