@@ -3,12 +3,44 @@ const currencyService = require('../utils/currencyService');
 const ocrService = require('../utils/ocrService');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 
-// Configure multer for file uploads
-const storage = multer.memoryStorage();
+// Configure multer for file uploads with disk storage
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    const uploadDir = path.join(__dirname, '../uploads/receipts');
+    // Create directory if it doesn't exist
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, 'receipt-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
 const upload = multer({
   storage: storage,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|pdf/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    
+    if (extname && mimetype) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Only images (JPEG, PNG) and PDF files are allowed'));
+    }
+  }
+}).single('receipt');
+
+// Helper for OCR processing with memory buffer
+const memoryUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|pdf/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
@@ -100,7 +132,7 @@ async function setupApprovalWorkflow(expense, user, company) {
 // @route   POST /api/expenses/ocr/process
 // @access  Private
 exports.processReceiptOCR = async (req, res) => {
-  upload(req, res, async (err) => {
+  memoryUpload(req, res, async (err) => {
     if (err) {
       return res.status(400).json({
         success: false,
@@ -993,4 +1025,85 @@ exports.overrideApprove = async (req, res) => {
       error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
+};
+
+// @desc    Upload receipt for expense
+// @route   POST /api/expenses/:id/receipt
+// @access  Private
+exports.uploadReceipt = async (req, res) => {
+  upload(req, res, async (err) => {
+    if (err) {
+      return res.status(400).json({
+        success: false,
+        message: err.message
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please upload a receipt file'
+      });
+    }
+
+    try {
+      // Find the expense
+      const expense = await Expense.findById(req.params.id);
+
+      if (!expense) {
+        return res.status(404).json({
+          success: false,
+          message: 'Expense not found'
+        });
+      }
+
+      // Check authorization (only expense owner or admin can upload)
+      if (expense.submittedBy.toString() !== req.user.id && req.user.role !== 'Admin') {
+        return res.status(403).json({
+          success: false,
+          message: 'Not authorized to upload receipt for this expense'
+        });
+      }
+
+      // File is saved to disk by multer, get the path
+      const receiptUrl = `/uploads/receipts/${req.file.filename}`;
+      
+      // Process OCR if it's an image
+      let ocrData = null;
+      if (['image/jpeg', 'image/jpg', 'image/png'].includes(req.file.mimetype)) {
+        try {
+          // Read the file for OCR processing
+          const fileBuffer = fs.readFileSync(req.file.path);
+          ocrData = await ocrService.processReceipt(fileBuffer);
+        } catch (ocrError) {
+          console.log('OCR processing failed, continuing without OCR data:', ocrError.message);
+        }
+      }
+
+      // Update expense with receipt URL
+      expense.receiptUrl = receiptUrl;
+      expense.receiptFileName = req.file.originalname;
+      expense.receiptUploadedAt = new Date();
+      
+      await expense.save();
+
+      res.status(200).json({
+        success: true,
+        message: 'Receipt uploaded successfully',
+        data: {
+          url: receiptUrl,
+          fileName: req.file.originalname,
+          ocrData: ocrData ? ocrData.expenseData : null
+        }
+      });
+
+    } catch (error) {
+      console.error('Upload receipt error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to upload receipt',
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  });
 };
