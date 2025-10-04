@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 
-interface User {
+interface UserDetails {
   _id: string;
   email: string;
   firstName?: string;
@@ -24,20 +24,20 @@ interface User {
   department?: string;
   employeeId?: string;
   phone?: string;
-  manager?: User;
+  manager?: UserDetails;
   company: any;
   isActive: boolean;
   createdAt: string;
 }
 
 const UserManagementPage = () => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<UserDetails[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<UserDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('All');
   const [showModal, setShowModal] = useState(false);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editingUser, setEditingUser] = useState<UserDetails | null>(null);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -61,12 +61,14 @@ const UserManagementPage = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await api.getUsers('');
-      const usersData = response.data || response;
-      setUsers(usersData);
+      const response = await api.getUsers('') as any;
+      // Server returns {success, data, count}, extract the data array
+      const usersData = response?.data || response || [];
+      setUsers(usersData as UserDetails[]);
     } catch (error) {
       console.error('Error fetching users:', error);
       alert('Failed to fetch users');
+      setUsers([]);
     } finally {
       setLoading(false);
     }
@@ -108,7 +110,7 @@ const UserManagementPage = () => {
     setShowModal(true);
   };
 
-  const handleEditUser = (user: User) => {
+  const handleEditUser = (user: UserDetails) => {
     setEditingUser(user);
     setFormData({
       email: user.email,
@@ -175,28 +177,28 @@ const UserManagementPage = () => {
         </div>
 
         {/* Actions Bar */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 h-5 w-5" />
               <input
                 type="text"
                 placeholder="Search by name, email, or employee ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             {/* Filter and Create */}
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
-                <Filter className="h-5 w-5 text-gray-500" />
+                <Filter className="h-5 w-5 text-gray-400" />
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="bg-gray-900/50 border border-gray-600 text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="All">All Roles</option>
                   <option value="Admin">Admin</option>
@@ -217,23 +219,23 @@ const UserManagementPage = () => {
         </div>
 
         {/* Users Table */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 overflow-hidden">
           {loading ? (
             <div className="p-12 text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-              <p className="mt-4 text-gray-600">Loading users...</p>
+              <p className="mt-4 text-gray-400">Loading users...</p>
             </div>
           ) : filteredUsers.length === 0 ? (
             <div className="p-12 text-center">
-              <Users className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-600">No users found</p>
+              <Users className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+              <p className="text-gray-400">No users found</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
+                <thead className="bg-gray-900/50 border-b border-gray-700">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
                       User
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -253,9 +255,9 @@ const UserManagementPage = () => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-gray-800/30 divide-y divide-gray-700">
                   {filteredUsers.map((user) => (
-                    <tr key={user._id} className="hover:bg-gray-50">
+                    <tr key={user._id} className="hover:bg-gray-700/30 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
                           <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
@@ -264,12 +266,12 @@ const UserManagementPage = () => {
                             </span>
                           </div>
                           <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-white">
                               {user.firstName} {user.lastName}
                             </div>
-                            <div className="text-sm text-gray-500">{user.email}</div>
+                            <div className="text-sm text-gray-400">{user.email}</div>
                             {user.employeeId && (
-                              <div className="text-xs text-gray-400">
+                              <div className="text-xs text-gray-500">
                                 ID: {user.employeeId}
                               </div>
                             )}
@@ -332,35 +334,35 @@ const UserManagementPage = () => {
 
         {/* User Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total Users</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{users.length}</p>
+                <p className="text-sm text-gray-400">Total Users</p>
+                <p className="text-3xl font-bold text-white mt-1">{users?.length || 0}</p>
               </div>
-              <Users className="h-12 w-12 text-blue-600 opacity-20" />
+              <Users className="h-12 w-12 text-blue-500 opacity-30" />
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Managers</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
-                  {users.filter((u) => u.role === 'Manager').length}
+                <p className="text-sm text-gray-400">Managers</p>
+                <p className="text-3xl font-bold text-white mt-1">
+                  {users?.filter((u) => u?.role === 'Manager')?.length || 0}
                 </p>
               </div>
-              <UserPlus className="h-12 w-12 text-green-600 opacity-20" />
+              <UserPlus className="h-12 w-12 text-green-500 opacity-30" />
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Employees</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">
-                  {users.filter((u) => u.role === 'Employee').length}
+                <p className="text-sm text-gray-400">Employees</p>
+                <p className="text-3xl font-bold text-white mt-1">
+                  {users?.filter((u) => u?.role === 'Employee')?.length || 0}
                 </p>
               </div>
-              <Users className="h-12 w-12 text-purple-600 opacity-20" />
+              <Users className="h-12 w-12 text-purple-500 opacity-30" />
             </div>
           </div>
         </div>
@@ -368,15 +370,15 @@ const UserManagementPage = () => {
 
       {/* Create/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h2 className="text-2xl font-bold text-gray-900">
+        <div className="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center p-4">
+          <div className="bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-700">
+            <div className="flex items-center justify-between p-6 border-b border-gray-700">
+              <h2 className="text-2xl font-bold text-white">
                 {editingUser ? 'Edit User' : 'Create New User'}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-white transition-colors"
               >
                 <X className="h-6 w-6" />
               </button>
@@ -386,7 +388,7 @@ const UserManagementPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Email */}
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Email *
                   </label>
                   <input
@@ -394,7 +396,7 @@ const UserManagementPage = () => {
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="john.doe@company.com"
                   />
                 </div>
@@ -402,7 +404,7 @@ const UserManagementPage = () => {
                 {/* Password */}
                 {!editingUser && (
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Password *
                     </label>
                     <input
@@ -412,7 +414,7 @@ const UserManagementPage = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, password: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       placeholder="Minimum 6 characters"
                       minLength={6}
                     />
@@ -421,7 +423,7 @@ const UserManagementPage = () => {
 
                 {/* First Name */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     First Name
                   </label>
                   <input
@@ -430,14 +432,14 @@ const UserManagementPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, firstName: e.target.value })
                     }
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="John"
                   />
                 </div>
 
                 {/* Last Name */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Last Name
                   </label>
                   <input
@@ -446,14 +448,14 @@ const UserManagementPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, lastName: e.target.value })
                     }
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="Doe"
                   />
                 </div>
 
                 {/* Role */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Role *
                   </label>
                   <select
@@ -465,7 +467,7 @@ const UserManagementPage = () => {
                         role: e.target.value as 'Admin' | 'Manager' | 'Employee',
                       })
                     }
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="Employee">Employee</option>
                     <option value="Manager">Manager</option>
@@ -475,7 +477,7 @@ const UserManagementPage = () => {
 
                 {/* Department */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Department
                   </label>
                   <input
@@ -484,14 +486,14 @@ const UserManagementPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, department: e.target.value })
                     }
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="Engineering, Finance, etc."
                   />
                 </div>
 
                 {/* Employee ID */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Employee ID
                   </label>
                   <input
@@ -500,21 +502,21 @@ const UserManagementPage = () => {
                     onChange={(e) =>
                       setFormData({ ...formData, employeeId: e.target.value })
                     }
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="EMP001"
                   />
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Phone
                   </label>
                   <input
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
@@ -522,7 +524,7 @@ const UserManagementPage = () => {
                 {/* Manager */}
                 {formData.role === 'Employee' && (
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
                       Assign Manager
                     </label>
                     <select
@@ -530,7 +532,7 @@ const UserManagementPage = () => {
                       onChange={(e) =>
                         setFormData({ ...formData, manager: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="">No Manager</option>
                       {getManagers()
@@ -546,11 +548,11 @@ const UserManagementPage = () => {
               </div>
 
               {/* Form Actions */}
-              <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
+              <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-700">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-6 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg text-gray-300 hover:bg-gray-700 border-gray-600 transition-colors"
                 >
                   Cancel
                 </button>
