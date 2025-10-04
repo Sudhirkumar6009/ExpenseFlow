@@ -11,6 +11,10 @@ const expenseSchema = new mongoose.Schema({
     ref: 'Company',
     required: [true, 'Expense must belong to a company']
   },
+  title: {
+    type: String,
+    trim: true
+  },
   amount: {
     type: Number,
     required: [true, 'Expense amount is required'],
