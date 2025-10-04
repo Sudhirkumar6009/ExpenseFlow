@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/admin/AdminLayout';
+import PanelLayout from '@/components/layout/PanelLayout';
 import {
   GitBranch,
   Plus,
@@ -228,7 +228,7 @@ const ApprovalFlowManagementPage = () => {
   );
 
   return (
-    <AdminLayout>
+    <PanelLayout role="Admin">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -688,7 +688,7 @@ const ApprovalFlowManagementPage = () => {
           </div>
         </div>
       )}
-    </AdminLayout>
+    </PanelLayout>
   );
 };
 

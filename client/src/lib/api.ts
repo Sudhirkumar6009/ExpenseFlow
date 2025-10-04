@@ -99,7 +99,8 @@ class ApiClient {
 
   async getCurrentUser(): Promise<User> {
     const response = await this.client.get('/api/auth/me');
-    return response.data;
+    // Backend returns { success: true, data: user }
+    return response.data.data || response.data;
   }
 
   // Users
@@ -135,7 +136,8 @@ class ApiClient {
   // Company
   async getCompany(companyId: string): Promise<Company> {
     const response = await this.client.get(`/api/companies/${companyId}`);
-    return response.data;
+    // Backend returns { success: true, data: company }
+    return response.data.data || response.data;
   }
 
   async updateCompany(companyId: string, companyData: Partial<Company>): Promise<Company> {

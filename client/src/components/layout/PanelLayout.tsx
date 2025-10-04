@@ -50,19 +50,25 @@ const PanelLayout: React.FC<PanelLayoutProps> = ({ children, role }) => {
     const fetchUserInfo = async () => {
       try {
         const userData = await api.getCurrentUser();
+        console.log('PanelLayout - Fetched user data:', userData); // Debug log
+        console.log('PanelLayout - User role:', userData.role); // Debug log
+        console.log('PanelLayout - Expected role:', role); // Debug log
         
         // Check if user has the correct role for this panel
         if (userData.role !== role) {
+          console.log('PanelLayout - Role mismatch, redirecting...'); // Debug log
           // Redirect to correct panel
           const redirectPath = userData.role === 'Admin' ? '/admin' : 
                               userData.role === 'Manager' ? '/manager' : '/employee';
+          console.log('PanelLayout - Redirecting to:', redirectPath); // Debug log
           router.push(redirectPath);
           return;
         }
         
+        console.log('PanelLayout - Role matches, setting user info'); // Debug log
         setUserInfo(userData as any);
       } catch (error) {
-        console.error('Error fetching user:', error);
+        console.error('PanelLayout - Error fetching user:', error);
         router.push('/auth/login');
       }
     };

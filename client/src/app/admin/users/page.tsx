@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/admin/AdminLayout';
+import PanelLayout from '@/components/layout/PanelLayout';
 import {
   Users,
   Plus,
@@ -162,7 +162,7 @@ const UserManagementPage = () => {
   };
 
   return (
-    <AdminLayout>
+    <PanelLayout role="Admin">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -566,7 +566,7 @@ const UserManagementPage = () => {
           </div>
         </div>
       )}
-    </AdminLayout>
+    </PanelLayout>
   );
 };
 
