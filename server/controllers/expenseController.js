@@ -234,22 +234,30 @@ exports.createExpense = async (req, res) => {
     const user = await User.findById(req.user.id).populate('manager');
 
     // Get expense currency or use company default
-    const expenseCurrency = currency || company.defaultCurrency;
+    const expenseCurrency = currency || company.defaultCurrency || 'USD';
 
-    // Convert amount to company currency
+    // Convert amount to company currency (with fallback handling)
     let convertedAmount = amount;
     let conversionRate = 1;
 
     if (expenseCurrency !== company.defaultCurrency) {
-      convertedAmount = await currencyService.convertCurrency(
-        amount,
-        expenseCurrency,
-        company.defaultCurrency
-      );
-      conversionRate = await currencyService.getConversionRate(
-        expenseCurrency,
-        company.defaultCurrency
-      );
+      try {
+        convertedAmount = await currencyService.convertCurrency(
+          amount,
+          expenseCurrency,
+          company.defaultCurrency
+        );
+        conversionRate = await currencyService.getConversionRate(
+          expenseCurrency,
+          company.defaultCurrency
+        );
+        console.log(`✅ Currency conversion: ${amount} ${expenseCurrency} = ${convertedAmount} ${company.defaultCurrency} (rate: ${conversionRate})`);
+      } catch (error) {
+        console.warn(`⚠️  Currency conversion failed, using original amount: ${error.message}`);
+        // If conversion fails, use original amount and rate 1
+        convertedAmount = amount;
+        conversionRate = 1;
+      }
     }
 
     // Create expense

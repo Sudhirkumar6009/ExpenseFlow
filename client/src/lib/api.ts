@@ -251,8 +251,31 @@ class ApiClient {
 
   // Dashboard Stats
   async getDashboardStats(userId: string, role: string): Promise<DashboardStats> {
-    const response = await this.client.get(`/api/dashboard/stats?userId=${userId}&role=${role}`);
-    return response.data;
+    try {
+      const response = await this.client.get(`/api/dashboard/stats?userId=${userId}&role=${role}`);
+      // Backend returns { success: true, data: stats }
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+      return response.data.data || response.data;
+    } catch (error: any) {
+      console.error('Error fetching dashboard stats:', error);
+      // Return empty stats object instead of throwing
+      return {
+        totalExpenses: 0,
+        pendingExpenses: 0,
+        approvedExpenses: 0,
+        rejectedExpenses: 0,
+        totalAmount: 0,
+        pendingAmount: 0,
+        approvedAmount: 0,
+        rejectedAmount: 0,
+        recentExpenses: [],
+        pendingApprovals: [],
+        teamStats: null,
+        companyStats: null
+      } as DashboardStats;
+    }
   }
 
   // Newsletter
