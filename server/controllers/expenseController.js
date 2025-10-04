@@ -94,21 +94,27 @@ async function setupApprovalWorkflow(expense, user, company) {
     const approvers = approvalFlow.approvers.sort((a, b) => a.step - b.step);
     expense.requiredApprovers = [];
 
-    // If manager approval required, add manager as step 0
-    if (expense.managerApprovalRequired && user.manager) {
+    // Check if manager approval is required from approval flow
+    const flowRequiresManager = approvalFlow.isManagerApprover !== false;
+    
+    // If manager approval required (from flow or company settings), add manager as step 0
+    if ((flowRequiresManager || expense.managerApprovalRequired) && user.manager) {
       expense.requiredApprovers.push({
         user: user.manager,
         step: 0,
         status: 'Pending'
       });
       expense.currentApprovalStep = 0;
+      expense.managerApprovalRequired = true;
     } else {
       expense.currentApprovalStep = 1;
+      expense.managerApprovalRequired = false;
     }
 
-    // Add workflow approvers
+    // Add workflow approvers with adjusted step numbers
     for (const approver of approvers) {
-      const stepNumber = approver.step + (expense.managerApprovalRequired ? 1 : 0);
+      // If manager approval is first step, shift all other steps by 1
+      const stepNumber = expense.managerApprovalRequired ? approver.step + 1 : approver.step;
       expense.requiredApprovers.push({
         user: approver.user,
         step: stepNumber,
@@ -955,62 +961,97 @@ exports.approveExpense = async (req, res) => {
       });
     }
 
-    // Check for auto-approval (specific approver rule)
-    if (expense.approvalFlow && expense.approvalFlow.checkAutoApproval(req.user.id)) {
+    // Determine approval flow type
+    const approvalType = expense.approvalFlow?.approvalType || 'sequential';
+    const totalApprovers = expense.requiredApprovers.length;
+    const approvedCount = expense.requiredApprovers.filter(ra => ra.status === 'Approved').length;
+
+    // ===== APPROVAL FLOW LOGIC =====
+    
+    // 1. Check for SPECIFIC APPROVER auto-approval (specific or hybrid)
+    if ((approvalType === 'specific' || approvalType === 'hybrid') && 
+        expense.approvalFlow && 
+        expense.approvalFlow.checkAutoApproval(req.user.id)) {
       expense.status = 'Approved';
       expense.requiredApprovers.forEach(ra => {
         if (ra.status === 'Pending') ra.status = 'Approved';
       });
       await expense.save();
 
+      const updatedExpense = await Expense.findById(expense._id)
+        .populate('submittedBy', 'firstName lastName email role')
+        .populate('company', 'name defaultCurrency')
+        .populate('approvalFlow', 'name')
+        .populate('requiredApprovers.user', 'firstName lastName email role')
+        .populate('approvalHistory.approver', 'firstName lastName email role');
+
       return res.status(200).json({
         success: true,
-        message: 'Expense auto-approved successfully (Auto-approve user)',
-        data: expense
+        message: 'Expense auto-approved (Specific approver rule)',
+        data: updatedExpense
       });
     }
 
-    // Count approvals
-    const totalApprovers = expense.requiredApprovers.length;
-    const approvedCount = expense.requiredApprovers.filter(ra => ra.status === 'Approved').length;
-
-    // Check percentage rule
-    if (expense.approvalFlow && expense.approvalFlow.rules?.percentageRequired) {
+    // 2. Check for PERCENTAGE threshold (percentage or hybrid)
+    if ((approvalType === 'percentage' || approvalType === 'hybrid') && 
+        expense.approvalFlow?.rules?.percentageRequired) {
       const approvedPercentage = (approvedCount / totalApprovers) * 100;
       const requiredPercentage = expense.approvalFlow.rules.percentageRequired;
 
       if (approvedPercentage >= requiredPercentage) {
         expense.status = 'Approved';
+        // Mark all remaining as approved for record keeping
+        expense.requiredApprovers.forEach(ra => {
+          if (ra.status === 'Pending') ra.status = 'Approved';
+        });
         await expense.save();
+
+        const updatedExpense = await Expense.findById(expense._id)
+          .populate('submittedBy', 'firstName lastName email role')
+          .populate('company', 'name defaultCurrency')
+          .populate('approvalFlow', 'name')
+          .populate('requiredApprovers.user', 'firstName lastName email role')
+          .populate('approvalHistory.approver', 'firstName lastName email role');
 
         return res.status(200).json({
           success: true,
-          message: `Expense approved successfully (${approvedPercentage.toFixed(0)}% threshold met)`,
-          data: expense
+          message: `Expense approved (${approvedPercentage.toFixed(0)}% threshold met)`,
+          data: updatedExpense
         });
       }
     }
 
-    // Check if all approvers in current step have approved
-    const currentStepApprovers = expense.requiredApprovers.filter(
-      ra => ra.step === expense.currentApprovalStep
-    );
-    const allCurrentStepApproved = currentStepApprovers.every(ra => ra.status === 'Approved');
-
-    if (allCurrentStepApproved) {
-      // Move to next step
-      const nextStepApprovers = expense.requiredApprovers.filter(
-        ra => ra.step > expense.currentApprovalStep
+    // 3. SEQUENTIAL approval flow (default)
+    if (approvalType === 'sequential') {
+      // Check if all approvers in current step have approved
+      const currentStepApprovers = expense.requiredApprovers.filter(
+        ra => ra.step === expense.currentApprovalStep
       );
+      const allCurrentStepApproved = currentStepApprovers.every(ra => ra.status === 'Approved');
 
-      if (nextStepApprovers.length === 0) {
-        // No more steps, approve expense
-        expense.status = 'Approved';
-      } else {
+      if (allCurrentStepApproved) {
         // Move to next step
-        const nextStep = Math.min(...nextStepApprovers.map(ra => ra.step));
-        expense.currentApprovalStep = nextStep;
-        expense.status = 'In Review';
+        const nextStepApprovers = expense.requiredApprovers.filter(
+          ra => ra.step > expense.currentApprovalStep
+        );
+
+        if (nextStepApprovers.length === 0) {
+          // No more steps, approve expense
+          expense.status = 'Approved';
+        } else {
+          // Move to next step
+          const nextStep = Math.min(...nextStepApprovers.map(ra => ra.step));
+          expense.currentApprovalStep = nextStep;
+          expense.status = 'In Review';
+        }
+      }
+    }
+
+    // 4. For non-sequential flows, check if all required approvers have responded
+    if (approvalType !== 'sequential') {
+      const allApproved = expense.requiredApprovers.every(ra => ra.status === 'Approved');
+      if (allApproved) {
+        expense.status = 'Approved';
       }
     }
 

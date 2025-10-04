@@ -26,8 +26,12 @@ const MyExpensesPage = () => {
       setLoading(true);
       const userData = await api.getCurrentUser();
       setUser(userData);
+<<<<<<< HEAD
 
       const data = await api.getExpenses({ employeeId: userData.id });
+=======
+      const data = await api.getExpenses({ submittedBy: userData.id });
+>>>>>>> 9fadaffef245d401ca659c436ab7a8965880171f
       setExpenses(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Error fetching expenses:", error);

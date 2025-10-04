@@ -15,6 +15,17 @@ const approvalFlowSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  isManagerApprover: {
+    type: Boolean,
+    default: true,
+    comment: 'If true, expense must be approved by employee manager first (Step 0)'
+  },
+  approvalType: {
+    type: String,
+    enum: ['sequential', 'percentage', 'specific', 'hybrid'],
+    default: 'sequential',
+    comment: 'Type of approval flow: sequential (step by step), percentage (% threshold), specific (one approver auto-approves), hybrid (combination)'
+  },
   approvers: [{
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -164,6 +175,43 @@ approvalFlowSchema.methods.isPercentageThresholdMet = function(approvedCount) {
   const requiredPercentage = this.rules?.percentageRequired || 100;
   const approvedPercentage = (approvedCount / totalApprovers) * 100;
   return approvedPercentage >= requiredPercentage;
+};
+
+// Method to check if expense should be auto-approved based on workflow rules
+approvalFlowSchema.methods.shouldAutoApprove = function(expense) {
+  const approvalHistory = expense.approvalHistory || [];
+  const approvedApprovals = approvalHistory.filter(h => h.status === 'Approved');
+  
+  // Check workflow type
+  if (this.approvalType === 'sequential') {
+    // Sequential requires all approvers in order
+    return false; // Never auto-approve in sequential
+  }
+  
+  if (this.approvalType === 'specific' || this.approvalType === 'hybrid') {
+    // Check if specific approver has approved
+    if (this.rules && this.rules.autoApproveUser) {
+      const specificApproverApproved = approvedApprovals.some(
+        h => h.approver.toString() === this.rules.autoApproveUser.toString()
+      );
+      if (specificApproverApproved) {
+        return true;
+      }
+    }
+  }
+  
+  if (this.approvalType === 'percentage' || this.approvalType === 'hybrid') {
+    // Check if percentage threshold is met
+    const requiredPercentage = this.rules?.percentageRequired || 100;
+    const totalApprovers = this.approvers.length;
+    const approvedPercentage = (approvedApprovals.length / totalApprovers) * 100;
+    
+    if (approvedPercentage >= requiredPercentage) {
+      return true;
+    }
+  }
+  
+  return false;
 };
 
 // Method to get required approvers based on amount thresholds
