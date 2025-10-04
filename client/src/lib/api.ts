@@ -43,12 +43,31 @@ class ApiClient {
       (response) => response,
       (error) => {
         if (error.response?.status === 401) {
-          localStorage.removeItem('authToken');
-          window.location.href = '/auth/login';
+          // Only redirect if not already on login page
+          if (typeof window !== 'undefined' && !window.location.pathname.includes('/auth/login')) {
+            localStorage.removeItem('authToken');
+            window.location.href = '/auth/login';
+          }
         }
         return Promise.reject(error);
       }
     );
+  }
+
+  private buildQuery(params?: Record<string, string | undefined>): string {
+    if (!params) {
+      return '';
+    }
+
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        searchParams.append(key, value);
+      }
+    });
+
+    const queryString = searchParams.toString();
+    return queryString ? `?${queryString}` : '';
   }
 
   // Authentication
@@ -98,9 +117,22 @@ class ApiClient {
   }
 
   async getCurrentUser(): Promise<User> {
-    const response = await this.client.get('/api/auth/me');
-    // Backend returns { success: true, data: user }
-    return response.data.data || response.data;
+    try {
+      const response = await this.client.get('/api/auth/me');
+      // Backend returns { success: true, data: user }
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+      // Fallback for different response formats
+      return response.data.data || response.data;
+    } catch (error: any) {
+      console.error('Error fetching current user:', error);
+      // If unauthorized, throw error to trigger redirect
+      if (error.response?.status === 401) {
+        localStorage.removeItem('authToken');
+      }
+      throw error;
+    }
   }
 
   // Users
@@ -218,21 +250,31 @@ class ApiClient {
     await this.client.delete(`/api/approval-flows/${flowId}`);
   }
 
-  async approveExpense(expenseId: string, comment?: string): Promise<Expense> {
-    const response = await this.client.post(`/api/expenses/${expenseId}/approve`, { comment });
+  async approveExpense(expenseId: string, comments?: string): Promise<Expense> {
+    const response = await this.client.post(`/api/expenses/${expenseId}/approve`, { comments });
     // Backend returns { success: true, data: expense }
     return response.data.data || response.data;
   }
 
-  async rejectExpense(expenseId: string, comment: string): Promise<Expense> {
-    const response = await this.client.post(`/api/expenses/${expenseId}/reject`, { comment });
+  async rejectExpense(expenseId: string, comments: string): Promise<Expense> {
+    const response = await this.client.post(`/api/expenses/${expenseId}/reject`, { comments });
     // Backend returns { success: true, data: expense }
     return response.data.data || response.data;
   }
 
-  async getPendingApprovals(approverId: string): Promise<Expense[]> {
-    const response = await this.client.get(`/api/approvals/pending?approverId=${approverId}`);
+  async getPendingApprovals(): Promise<Expense[]> {
+    const response = await this.client.get('/api/expenses/pending/approvals');
     // Backend returns { success: true, data: expenses, count: number }
+    return response.data.data || response.data;
+  }
+
+  async getTeamExpenses(filters?: { status?: string }): Promise<Expense[]> {
+    const response = await this.client.get(`/api/expenses/team/expenses${this.buildQuery(filters)}`);
+    return response.data.data || response.data;
+  }
+
+  async getMyExpenses(filters?: { status?: string }): Promise<Expense[]> {
+    const response = await this.client.get(`/api/expenses/my/expenses${this.buildQuery(filters)}`);
     return response.data.data || response.data;
   }
 

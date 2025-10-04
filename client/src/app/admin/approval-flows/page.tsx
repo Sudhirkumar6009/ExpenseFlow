@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import PanelLayout from '@/components/layout/PanelLayout';
 import {
   Users,
   Plus,
@@ -30,7 +29,7 @@ interface UserDetails {
   createdAt: string;
 }
 
-const UserManagementPage = () => {
+const ApprovalFlowManagementPage = () => {
   const [users, setUsers] = useState<UserDetails[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserDetails[]>([]);
   const [loading, setLoading] = useState(true);
@@ -164,7 +163,7 @@ const UserManagementPage = () => {
   };
 
   return (
-    <PanelLayout role="Admin">
+    <>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -568,8 +567,8 @@ const UserManagementPage = () => {
           </div>
         </div>
       )}
-    </PanelLayout>
+    </>
   );
 };
 
-export default UserManagementPage;
+export default ApprovalFlowManagementPage;

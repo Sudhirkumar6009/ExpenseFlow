@@ -214,19 +214,19 @@ const EmployeeDashboardPage = () => {
             <div>
               <p className="text-gray-400 text-sm mb-1">Total Amount</p>
               <p className="text-2xl font-bold text-white">
-                {formatINR(inrAmounts.total)}
+                ${stats.totalAmount.toFixed(2)}
               </p>
             </div>
             <div>
               <p className="text-gray-400 text-sm mb-1">Pending Amount</p>
               <p className="text-2xl font-bold text-yellow-400">
-                {formatINR(inrAmounts.pending)}
+                ${stats.pendingAmount.toFixed(2)}
               </p>
             </div>
             <div>
               <p className="text-gray-400 text-sm mb-1">Approved Amount</p>
               <p className="text-2xl font-bold text-green-400">
-                {formatINR(inrAmounts.approved)}
+                ${stats.approvedAmount.toFixed(2)}
               </p>
             </div>
           </div>
@@ -269,48 +269,38 @@ const EmployeeDashboardPage = () => {
               Recent Expenses
             </h3>
             <div className="space-y-3">
-              {stats.recentExpenses.slice(0, 5).map((expense: any) => {
-                const inrAmount =
-                  inrAmounts.expenses[expense._id] || expense.amount;
-
-                return (
-                  <div
-                    key={expense._id}
-                    className="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg"
-                  >
-                    <div className="flex-1">
-                      <p className="text-white font-medium">
-                        {expense.description}
-                      </p>
-                      <p className="text-gray-400 text-sm">
-                        {expense.category} •{" "}
-                        {new Date(expense.date).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-white font-semibold">
-                        {formatINR(inrAmount)}
-                      </p>
-                      {expense.currency !== "INR" && (
-                        <p className="text-xs text-gray-400">
-                          {expense.currency} {expense.amount.toFixed(2)}
-                        </p>
-                      )}
-                      <span
-                        className={`text-xs px-2 py-1 rounded-full mt-1 inline-block ${
-                          expense.status === "Approved"
-                            ? "bg-green-500/20 text-green-400"
-                            : expense.status === "Rejected"
-                            ? "bg-red-500/20 text-red-400"
-                            : "bg-yellow-500/20 text-yellow-400"
-                        }`}
-                      >
-                        {expense.status}
-                      </span>
-                    </div>
+              {stats.recentExpenses.slice(0, 5).map((expense: any) => (
+                <div
+                  key={expense._id}
+                  className="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg"
+                >
+                  <div className="flex-1">
+                    <p className="text-white font-medium">
+                      {expense.description}
+                    </p>
+                    <p className="text-gray-400 text-sm">
+                      {expense.category} •{" "}
+                      {new Date(expense.date).toLocaleDateString()}
+                    </p>
                   </div>
-                );
-              })}
+                  <div className="text-right">
+                    <p className="text-white font-semibold">
+                      ${expense.amount.toFixed(2)}
+                    </p>
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full ${
+                        expense.status === "Approved"
+                          ? "bg-green-500/20 text-green-400"
+                          : expense.status === "Rejected"
+                          ? "bg-red-500/20 text-red-400"
+                          : "bg-yellow-500/20 text-yellow-400"
+                      }`}
+                    >
+                      {expense.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

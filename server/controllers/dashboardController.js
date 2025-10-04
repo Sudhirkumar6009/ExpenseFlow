@@ -16,6 +16,9 @@ exports.getDashboardStats = async (req, res) => {
       });
     }
 
+    // Use user._id if userId is not provided or is invalid
+    const effectiveUserId = (userId && userId !== 'undefined') ? userId : user._id;
+
     let stats = {
       totalExpenses: 0,
       pendingExpenses: 0,
@@ -36,7 +39,7 @@ exports.getDashboardStats = async (req, res) => {
 
     if (role === 'Employee') {
       // Employee sees only their expenses
-      expenseQuery.employee = userId || user._id;
+      expenseQuery.employee = effectiveUserId;
       
       const expenses = await Expense.find(expenseQuery)
         .populate('employee', 'firstName lastName email')
@@ -72,7 +75,7 @@ exports.getDashboardStats = async (req, res) => {
     } else if (role === 'Manager') {
       // Manager sees team expenses and pending approvals
       const teamMembers = await User.find({ 
-        manager: userId || user._id,
+        manager: effectiveUserId,
         company: user.company._id 
       }).select('_id');
       
@@ -93,7 +96,7 @@ exports.getDashboardStats = async (req, res) => {
       const pendingApprovals = await Expense.find({
         company: user.company._id,
         status: 'Pending',
-        'approvalHistory.approverId': userId || user._id,
+        'approvalHistory.approverId': effectiveUserId,
         'approvalHistory.status': 'Pending'
       })
         .populate('employee', 'firstName lastName email')

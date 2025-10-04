@@ -8,19 +8,49 @@ import { CheckCircle, XCircle, Loader2, AlertCircle } from "lucide-react";
 
 interface ExpenseApproval {
   _id: string;
-  description: string;
+  title?: string;
+  description?: string;
   amount: number;
   currency: string;
-  category: string;
+  convertedAmount?: number;
+  conversionRate?: number;
+  category?: string;
   status: string;
-  employee: {
+  employee?: {
     _id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
   };
-  createdAt: string;
+  submittedBy?: {
+    _id: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+  };
+  createdAt?: string;
   receiptUrl?: string;
+  requiredApprovers?: Array<{
+    user?: {
+      _id: string;
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+    };
+    status?: string;
+    step?: number;
+  }>;
+  approvalHistory?: Array<{
+    approver?: {
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+    };
+    status?: string;
+    comments?: string;
+    timestamp?: string;
+  }>;
+  currentApprovalStep?: number;
 }
 
 const ManagerApprovalsPage = () => {
@@ -29,10 +59,70 @@ const ManagerApprovalsPage = () => {
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [inrAmounts, setInrAmounts] = useState<{ [key: string]: number }>({});
+  const [companyCurrency, setCompanyCurrency] = useState<string>("INR");
 
   useEffect(() => {
     fetchPendingApprovals();
   }, []);
+
+  const formatCompanyCurrency = (value: number) => {
+    if (!value && value !== 0) return "-";
+    try {
+      return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: companyCurrency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(value);
+    } catch (err) {
+      return `${companyCurrency} ${value.toFixed(0)}`;
+    }
+  };
+
+  const getEscalationLabel = (approval: ExpenseApproval) => {
+    if (
+      !approval.requiredApprovers ||
+      approval.requiredApprovers.length === 0
+    ) {
+      return "No workflow";
+    }
+
+    const currentStep = approval.currentApprovalStep ?? 0;
+    const pendingCurrent = approval.requiredApprovers.filter(
+      (approver) =>
+        (approver.step ?? 0) === currentStep && approver.status === "Pending"
+    );
+    const nextPending = approval.requiredApprovers.filter(
+      (approver) =>
+        (approver.step ?? 0) > currentStep && approver.status === "Pending"
+    );
+
+    const formatName = (approver?: { firstName?: string; lastName?: string }) =>
+      [approver?.firstName, approver?.lastName].filter(Boolean).join(" ") ||
+      "Approver";
+
+    if (approval.status === "Approved") {
+      return "Completed";
+    }
+
+    if (approval.status === "Rejected") {
+      return "Rejected";
+    }
+
+    if (pendingCurrent.length > 0) {
+      return `Waiting for ${pendingCurrent
+        .map((item) => formatName(item.user))
+        .join(", ")}`;
+    }
+
+    if (nextPending.length > 0) {
+      return `Escalated to step ${currentStep + 1} (${nextPending
+        .map((item) => formatName(item.user))
+        .join(", ")})`;
+    }
+
+    return "Awaiting workflow";
+  };
 
   const fetchPendingApprovals = async () => {
     try {
@@ -40,32 +130,52 @@ const ManagerApprovalsPage = () => {
       setError(null);
 
       const user = await api.getCurrentUser();
-      const response = await api.getPendingApprovals(user.id);
+      const defaultCurrency = (user as any)?.company?.defaultCurrency || "INR";
+      setCompanyCurrency(defaultCurrency);
 
-      // Handle both array and object responses
-      const approvalsData = Array.isArray(response)
+      const response = await api.getPendingApprovals();
+
+      const approvalsData: ExpenseApproval[] = Array.isArray(response)
         ? response
-        : (response as any).data || [];
+        : (response as any)?.data || [];
 
       setApprovals(approvalsData);
 
-      // Convert all amounts to INR
-      const inrConversions: { [key: string]: number } = {};
+      if (approvalsData.length > 0) {
+        const conversions = await Promise.all(
+          approvalsData.map(async (approval, index) => {
+            const approvalId = approval._id || String(index);
+            const baseAmount =
+              typeof approval.convertedAmount === "number"
+                ? approval.convertedAmount
+                : approval.amount;
+            const baseCurrency =
+              typeof approval.convertedAmount === "number"
+                ? defaultCurrency
+                : approval.currency || defaultCurrency;
 
-      for (const approval of approvalsData) {
-        try {
-          const inrAmount = await convertToINR(
-            approval.amount,
-            approval.currency
-          );
-          inrConversions[approval._id] = inrAmount;
-        } catch (err) {
-          console.error(`Failed to convert ${approval._id}:`, err);
-          inrConversions[approval._id] = approval.amount; // Fallback
-        }
+            try {
+              const inrAmount = await convertToINR(baseAmount, baseCurrency);
+              return [approvalId, inrAmount] as const;
+            } catch (err) {
+              console.error(`Failed to convert ${approvalId}:`, err);
+              return [approvalId, baseAmount] as const;
+            }
+          })
+        );
+
+        const conversionMap = conversions.reduce<{ [key: string]: number }>(
+          (acc, [id, value]) => {
+            acc[id] = value;
+            return acc;
+          },
+          {}
+        );
+
+        setInrAmounts(conversionMap);
+      } else {
+        setInrAmounts({});
       }
-
-      setInrAmounts(inrConversions);
     } catch (error: any) {
       console.error("Error fetching approvals:", error);
       setError(
@@ -80,10 +190,19 @@ const ManagerApprovalsPage = () => {
     try {
       setProcessingId(expenseId);
 
-      await api.approveExpense(expenseId);
+      const comment = prompt("Add an approval comment (optional):")?.trim();
+
+      await api.approveExpense(
+        expenseId,
+        comment && comment.length > 0 ? comment : undefined
+      );
 
       // Remove from list or refetch
       setApprovals((prev) => prev.filter((a) => a._id !== expenseId));
+      setInrAmounts((prev) => {
+        const { [expenseId]: _removed, ...rest } = prev;
+        return rest;
+      });
 
       // Show success feedback
       alert("Expense approved successfully!");
@@ -110,6 +229,10 @@ const ManagerApprovalsPage = () => {
 
       // Remove from list
       setApprovals((prev) => prev.filter((a) => a._id !== expenseId));
+      setInrAmounts((prev) => {
+        const { [expenseId]: _removed, ...rest } = prev;
+        return rest;
+      });
 
       alert("Expense rejected successfully!");
     } catch (error: any) {
@@ -202,50 +325,48 @@ const ManagerApprovalsPage = () => {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-gray-900/50 border-b border-gray-700">
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
-                      Approval Subject
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
-                      Request Owner
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
-                      Category
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
-                      Request Status
-                    </th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
-                      Total Amount
-                      <br />
-                      (in company's currency)
-                    </th>
-                    <th className="px-6 py-4 text-center text-sm font-semibold text-gray-300">
-                      Actions
-                    </th>
+                  <tr className="bg-gray-900/50 border-b border-gray-700 text-left text-sm font-semibold text-gray-300">
+                    <th className="px-6 py-4">Approval Subject</th>
+                    <th className="px-6 py-4">Request Owner</th>
+                    <th className="px-6 py-4">Category</th>
+                    <th className="px-6 py-4">Submitted On</th>
+                    <th className="px-6 py-4">Status</th>
+                    <th className="px-6 py-4">Total Amount</th>
+                    <th className="px-6 py-4">Workflow / Escalation</th>
+                    <th className="px-6 py-4 text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-700">
-                  {approvals.map((approval) => {
+                  {approvals.map((approval, index) => {
                     const isProcessing = processingId === approval._id;
-                    const inrAmount =
-                      inrAmounts[approval._id] || approval.amount;
+                    const approvalId = approval._id || String(index);
+                    const companyAmount =
+                      typeof approval.convertedAmount === "number"
+                        ? approval.convertedAmount
+                        : approval.amount;
+                    const inrAmount = inrAmounts[approvalId] ?? companyAmount;
                     const showActions = approval.status === "Pending";
+                    const submitted = approval.createdAt;
+                    const owner = approval.employee || approval.submittedBy;
 
                     return (
                       <tr
-                        key={approval._id}
+                        key={approvalId}
                         className="hover:bg-gray-900/30 transition-colors"
                       >
                         {/* Approval Subject (Description) */}
                         <td className="px-6 py-4 text-white font-medium">
-                          {approval.description || "none"}
+                          {approval.title ||
+                            approval.description ||
+                            "Untitled expense"}
                         </td>
 
                         {/* Request Owner */}
                         <td className="px-6 py-4 text-gray-300">
-                          {approval.employee
-                            ? `${approval.employee.firstName} ${approval.employee.lastName}`
+                          {owner
+                            ? `${owner.firstName || ""} ${
+                                owner.lastName || ""
+                              }`.trim() || owner.email
                             : "Unknown"}
                         </td>
 
@@ -254,21 +375,51 @@ const ManagerApprovalsPage = () => {
                           {approval.category || "Other"}
                         </td>
 
+                        {/* Submitted On */}
+                        <td className="px-6 py-4 text-gray-300">
+                          {submitted
+                            ? new Date(submitted).toLocaleDateString(
+                                undefined,
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                }
+                              )
+                            : "-"}
+                        </td>
+
                         {/* Request Status */}
                         <td className="px-6 py-4">
                           {getStatusBadge(approval.status)}
                         </td>
 
-                        {/* Total Amount in INR */}
+                        {/* Total Amount */}
                         <td className="px-6 py-4">
                           <div className="text-white font-semibold">
+                            {formatCompanyCurrency(companyAmount)}
+                          </div>
+                          <div className="text-xs text-gray-400 mt-1">
                             {formatINR(inrAmount)}
                           </div>
-                          {approval.currency !== "INR" && (
-                            <div className="text-xs text-gray-400 mt-1">
+                          {approval.currency !== companyCurrency && (
+                            <div className="text-xs text-gray-500 mt-1">
                               {approval.currency} {approval.amount.toFixed(2)}
                             </div>
                           )}
+                          {approval.conversionRate &&
+                            approval.currency !== companyCurrency && (
+                              <div className="text-xs text-gray-500">
+                                1 {approval.currency} ={" "}
+                                {approval.conversionRate.toFixed(2)}{" "}
+                                {companyCurrency}
+                              </div>
+                            )}
+                        </td>
+
+                        {/* Workflow */}
+                        <td className="px-6 py-4 text-gray-300 text-sm">
+                          {getEscalationLabel(approval)}
                         </td>
 
                         {/* Actions */}

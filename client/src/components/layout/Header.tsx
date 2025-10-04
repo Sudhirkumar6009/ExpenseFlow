@@ -85,29 +85,7 @@ export default function Header() {
                 ))}
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center space-x-3">
-                {/* User Profile/Login */}
-                <Link
-                  href="/auth/login"
-                  className="hidden md:flex items-center space-x-2 px-4 py-2.5 text-gray-300 hover:text-white rounded-xl border border-gray-700/50 hover:border-gray-600 hover:bg-gray-800/30 transition-all duration-300 group"
-                  aria-label="User profile"
-                >
-                  <HiUser className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
-                  <span className="text-sm font-semibold hidden xl:block">
-                    Login
-                  </span>
-                </Link>
-
-                {/* Dashboard Button - Desktop */}
-                <Link
-                  href="/dashboard"
-                  className="hidden md:flex items-center space-x-2 px-6 py-2.5 gradient-bg-primary text-white font-bold rounded-xl hover:shadow-xl hover:shadow-red-500/20 hover:scale-105 transition-all duration-300 relative overflow-hidden group"
-                >
-                  <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                  <span className="relative z-10 text-sm">Dashboard</span>
-                </Link>
-
+              <div className="flex items-center space-x-2">
                 {/* Theme Toggle */}
                 <button
                   onClick={toggleTheme}
