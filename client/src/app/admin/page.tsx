@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import PanelLayout from '@/components/layout/PanelLayout';
 import Link from 'next/link';
 import {
   Users,
@@ -182,20 +181,17 @@ const AdminDashboardPage = () => {
 
   if (loading) {
     return (
-      <PanelLayout role="Admin">
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-            <p className="mt-4 text-gray-300">Loading dashboard...</p>
-          </div>
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+          <p className="mt-4 text-gray-300">Loading dashboard...</p>
         </div>
-      </PanelLayout>
+      </div>
     );
   }
 
   return (
-    <PanelLayout role="Admin">
-      <div className="max-w-7xl mx-auto">{/* Welcome Section */}
+    <div className="max-w-7xl mx-auto">{/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2">
             <span className="gradient-text-primary">Admin Dashboard</span>
@@ -415,7 +411,6 @@ const AdminDashboardPage = () => {
           )}
         </div>
       </div>
-    </PanelLayout>
   );
 };
 

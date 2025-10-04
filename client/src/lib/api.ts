@@ -43,8 +43,11 @@ class ApiClient {
       (response) => response,
       (error) => {
         if (error.response?.status === 401) {
-          localStorage.removeItem('authToken');
-          window.location.href = '/auth/login';
+          // Only redirect if not already on login page
+          if (typeof window !== 'undefined' && !window.location.pathname.includes('/auth/login')) {
+            localStorage.removeItem('authToken');
+            window.location.href = '/auth/login';
+          }
         }
         return Promise.reject(error);
       }
@@ -98,9 +101,22 @@ class ApiClient {
   }
 
   async getCurrentUser(): Promise<User> {
-    const response = await this.client.get('/api/auth/me');
-    // Backend returns { success: true, data: user }
-    return response.data.data || response.data;
+    try {
+      const response = await this.client.get('/api/auth/me');
+      // Backend returns { success: true, data: user }
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+      // Fallback for different response formats
+      return response.data.data || response.data;
+    } catch (error: any) {
+      console.error('Error fetching current user:', error);
+      // If unauthorized, throw error to trigger redirect
+      if (error.response?.status === 401) {
+        localStorage.removeItem('authToken');
+      }
+      throw error;
+    }
   }
 
   // Users
