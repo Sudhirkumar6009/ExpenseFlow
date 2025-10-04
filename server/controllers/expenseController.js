@@ -234,22 +234,30 @@ exports.createExpense = async (req, res) => {
     const user = await User.findById(req.user.id).populate('manager');
 
     // Get expense currency or use company default
-    const expenseCurrency = currency || company.defaultCurrency;
+    const expenseCurrency = currency || company.defaultCurrency || 'USD';
 
-    // Convert amount to company currency
+    // Convert amount to company currency (with fallback handling)
     let convertedAmount = amount;
     let conversionRate = 1;
 
     if (expenseCurrency !== company.defaultCurrency) {
-      convertedAmount = await currencyService.convertCurrency(
-        amount,
-        expenseCurrency,
-        company.defaultCurrency
-      );
-      conversionRate = await currencyService.getConversionRate(
-        expenseCurrency,
-        company.defaultCurrency
-      );
+      try {
+        convertedAmount = await currencyService.convertCurrency(
+          amount,
+          expenseCurrency,
+          company.defaultCurrency
+        );
+        conversionRate = await currencyService.getConversionRate(
+          expenseCurrency,
+          company.defaultCurrency
+        );
+        console.log(`✅ Currency conversion: ${amount} ${expenseCurrency} = ${convertedAmount} ${company.defaultCurrency} (rate: ${conversionRate})`);
+      } catch (error) {
+        console.warn(`⚠️  Currency conversion failed, using original amount: ${error.message}`);
+        // If conversion fails, use original amount and rate 1
+        convertedAmount = amount;
+        conversionRate = 1;
+      }
     }
 
     // Create expense
@@ -719,10 +727,67 @@ exports.getMyExpenses = async (req, res) => {
 // @access  Private (Manager, Admin)
 exports.getPendingApprovals = async (req, res) => {
   try {
-    // Find expenses where user is a required approver with pending status
-    const expenses = await Expense.find({
+    console.log('🔍 Getting pending approvals for user:', {
+      userId: req.user.id,
+      role: req.user.role,
+      companyId: req.user.company._id
+    });
+
+    // Build query based on role
+    let query = {
       company: req.user.company._id,
-      status: { $in: ['Pending', 'In Review'] },
+      status: { $in: ['Pending', 'In Review'] }
+    };
+
+    // For managers, find expenses where:
+    // 1. They are in requiredApprovers array with pending status, OR
+    // 2. They are the manager of the employee who submitted (legacy/fallback)
+    if (req.user.role === 'Manager') {
+      const expenses = await Expense.find(query)
+        .populate('submittedBy', 'firstName lastName email role department manager')
+        .populate('company', 'name defaultCurrency')
+        .populate('approvalFlow', 'name')
+        .populate('requiredApprovers.user', 'firstName lastName email role')
+        .populate('approvalHistory.approver', 'firstName lastName email role')
+        .sort({ createdAt: -1 });
+
+      // Filter to find expenses that require this manager's approval
+      const pendingForManager = expenses.filter(expense => {
+        // Check 1: User is in requiredApprovers with pending status
+        const isRequiredApprover = expense.requiredApprovers?.some(
+          ra => ra.user?._id?.toString() === req.user.id && ra.status === 'Pending'
+        );
+
+        // Check 2: User is the manager of the submitter (fallback for expenses without workflow)
+        const isSubmitterManager = 
+          expense.submittedBy?.manager?.toString() === req.user.id;
+
+        return isRequiredApprover || (isSubmitterManager && !expense.requiredApprovers?.length);
+      });
+
+      console.log('✅ Filtered expenses requiring approval:', {
+        totalPending: expenses.length,
+        requiresThisManager: pendingForManager.length,
+        expenses: pendingForManager.map(e => ({
+          id: e._id,
+          title: e.title,
+          status: e.status,
+          submittedBy: `${e.submittedBy?.firstName} ${e.submittedBy?.lastName}`,
+          hasRequiredApprovers: !!e.requiredApprovers?.length,
+          requiredApproversCount: e.requiredApprovers?.length || 0
+        }))
+      });
+
+      return res.status(200).json({
+        success: true,
+        count: pendingForManager.length,
+        data: pendingForManager
+      });
+    }
+
+    // For admins, get all pending expenses with requiredApprovers structure
+    const expenses = await Expense.find({
+      ...query,
       'requiredApprovers': {
         $elemMatch: {
           user: req.user.id,
@@ -736,6 +801,10 @@ exports.getPendingApprovals = async (req, res) => {
       .populate('requiredApprovers.user', 'firstName lastName email role')
       .populate('approvalHistory.approver', 'firstName lastName email role')
       .sort({ createdAt: -1 });
+
+    console.log('✅ Admin expenses requiring approval:', {
+      count: expenses.length
+    });
 
     res.status(200).json({
       success: true,
@@ -790,6 +859,58 @@ exports.approveExpense = async (req, res) => {
         message: `Cannot ${action.toLowerCase()} expense with status: ${expense.status}`
       });
     }
+
+    // ===== CFO FINAL APPROVAL AUTHORITY =====
+    // If user is CFO, they have final approval authority
+    if (req.user.role === 'CFO' && action === 'Approved') {
+      // Auto-approve all pending approvers
+      expense.requiredApprovers.forEach(ra => {
+        if (ra.status === 'Pending') {
+          ra.status = 'Approved';
+        }
+      });
+      
+      // Mark expense as approved
+      expense.status = 'Approved';
+      
+      // Add CFO approval to history
+      expense.addApproval(
+        req.user.id, 
+        'Approved', 
+        comments || 'Approved by CFO - Final Approval', 
+        999 // CFO approval step (highest priority)
+      );
+      
+      await expense.save();
+
+      const updatedExpense = await Expense.findById(expense._id)
+        .populate('submittedBy', 'firstName lastName email role')
+        .populate('company', 'name defaultCurrency')
+        .populate('approvalFlow', 'name')
+        .populate('requiredApprovers.user', 'firstName lastName email role')
+        .populate('approvalHistory.approver', 'firstName lastName email role');
+
+      return res.status(200).json({
+        success: true,
+        message: 'Expense approved by CFO - Final Approval',
+        data: updatedExpense
+      });
+    }
+
+    // If CFO is rejecting, process normally
+    if (req.user.role === 'CFO' && action === 'Rejected') {
+      expense.status = 'Rejected';
+      expense.rejectionReason = comments || 'Rejected by CFO';
+      expense.addApproval(req.user.id, 'Rejected', comments, 999);
+      await expense.save();
+
+      return res.status(200).json({
+        success: true,
+        message: 'Expense rejected by CFO',
+        data: expense
+      });
+    }
+    // ===== END CFO LOGIC =====
 
     // Find if user is a required approver
     const approverIndex = expense.requiredApprovers.findIndex(

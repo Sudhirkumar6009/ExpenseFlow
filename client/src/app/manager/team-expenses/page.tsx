@@ -1,446 +1,266 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import PanelLayout from "@/components/layout/PanelLayout";
+import React, { useState, useEffect } from "react";
+import { Receipt, Eye, Search, Filter } from "lucide-react";
 import api from "@/lib/api";
-import { convertToINR, formatINR } from "@/lib/currencyConverter";
-import { Loader2, AlertCircle, Users, ArrowUpRight } from "lucide-react";
 
-interface ExpenseRow {
-  _id?: string;
-  id?: string;
-  title?: string;
-  description?: string;
-  category?: string;
-  amount: number;
-  currency: string;
-  convertedAmount?: number;
-  conversionRate?: number;
-  status: string;
-  date?: string;
-  createdAt?: string;
-  currentApprovalStep?: number;
-  submittedBy?: {
-    _id: string;
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-  };
-  employee?: {
-    _id: string;
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-  };
-  approvalFlow?: {
-    name?: string;
-  };
-  requiredApprovers?: Array<{
-    user?: {
-      _id: string;
-      firstName?: string;
-      lastName?: string;
-      email?: string;
-    };
-    status?: string;
-    step?: number;
-  }>;
-}
-
-const statusOptions = ["All", "Pending", "In Review", "Approved", "Rejected"];
-
-const ManagerTeamExpensesPage = () => {
+const TeamExpensesPage = () => {
+  const [expenses, setExpenses] = useState<any[]>([]);
+  const [filteredExpenses, setFilteredExpenses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
-  const [statusFilter, setStatusFilter] = useState<string>("All");
-  const [companyCurrency, setCompanyCurrency] = useState<string>("INR");
-  const [inrConversions, setInrConversions] = useState<Record<string, number>>(
-    {}
-  );
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
 
   useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter]);
+    fetchTeamExpenses();
+  }, []);
 
-  const loadData = async () => {
+  useEffect(() => {
+    filterExpenses();
+  }, [expenses, searchTerm, statusFilter]);
+
+  const fetchTeamExpenses = async () => {
     try {
       setLoading(true);
-      setError(null);
+      const userData = await api.getCurrentUser();
 
-      const user = await api.getCurrentUser();
-      const defaultCurrency = (user as any)?.company?.defaultCurrency || "INR";
-      setCompanyCurrency(defaultCurrency);
+      // Fetch all expenses without filters - backend will handle filtering based on manager role
+      const data = await api.getExpenses({});
 
-      const filters =
-        statusFilter !== "All" ? { status: statusFilter } : undefined;
-      const response = await api.getTeamExpenses(filters);
-      const expensesData: ExpenseRow[] = Array.isArray(response)
-        ? response
+      // Filter to only show team members' expenses (those who report to this manager)
+      const teamExpenses = Array.isArray(data)
+        ? data.filter((exp: any) => {
+            // Show expenses from employees who report to this manager
+            return (
+              exp.submittedBy?.manager?._id === userData.id ||
+              exp.submittedBy?.manager === userData.id
+            );
+          })
         : [];
 
-      setExpenses(expensesData);
-
-      if (expensesData.length > 0) {
-        const conversions = await Promise.all(
-          expensesData.map(async (expense, index) => {
-            const expenseId = expense._id || expense.id || String(index);
-            const baseAmount =
-              typeof expense.convertedAmount === "number"
-                ? expense.convertedAmount
-                : expense.amount;
-            const baseCurrency =
-              typeof expense.convertedAmount === "number"
-                ? defaultCurrency
-                : expense.currency || defaultCurrency;
-
-            try {
-              const inrAmount = await convertToINR(baseAmount, baseCurrency);
-              return [expenseId, inrAmount] as const;
-            } catch (err) {
-              console.error("Failed to convert to INR", err);
-              return [expenseId, baseAmount] as const;
-            }
-          })
-        );
-
-        const conversionMap = conversions.reduce<Record<string, number>>(
-          (acc, [id, amount]) => {
-            acc[id] = amount;
-            return acc;
-          },
-          {}
-        );
-
-        setInrConversions(conversionMap);
-      } else {
-        setInrConversions({});
-      }
-    } catch (err: any) {
-      console.error("Failed to load team expenses", err);
-      setError(err?.response?.data?.message || "Unable to load team expenses");
+      setExpenses(teamExpenses);
+    } catch (error) {
+      console.error("Error fetching team expenses:", error);
+      setExpenses([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const summary = useMemo(() => {
-    const totals = {
-      total: 0,
-      pending: 0,
-      approved: 0,
-      rejected: 0,
-      inReview: 0,
-    };
+  const filterExpenses = () => {
+    let filtered = [...(expenses || [])];
 
-    expenses.forEach((expense) => {
-      const amountInCompany =
-        typeof expense.convertedAmount === "number"
-          ? expense.convertedAmount
-          : expense.amount;
-      totals.total += amountInCompany;
-
-      switch (expense.status) {
-        case "Pending":
-          totals.pending += amountInCompany;
-          break;
-        case "Approved":
-          totals.approved += amountInCompany;
-          break;
-        case "Rejected":
-          totals.rejected += amountInCompany;
-          break;
-        case "In Review":
-          totals.inReview += amountInCompany;
-          break;
-        default:
-          break;
-      }
-    });
-
-    return totals;
-  }, [expenses]);
-
-  const formatCompanyCurrency = (value: number) => {
-    if (!value && value !== 0) return "-";
-    try {
-      return new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: companyCurrency,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(value);
-    } catch (err) {
-      return `${companyCurrency} ${value.toFixed(0)}`;
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (expense) =>
+          expense.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          expense.description
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          expense.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          expense.submittedBy?.firstName
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          expense.submittedBy?.lastName
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase())
+      );
     }
+
+    if (statusFilter !== "All") {
+      filtered = filtered.filter((expense) => expense.status === statusFilter);
+    }
+
+    setFilteredExpenses(filtered);
   };
 
   const getStatusBadge = (status: string) => {
-    const config: Record<string, { bg: string; text: string }> = {
-      Pending: { bg: "bg-yellow-500/20", text: "text-yellow-300" },
-      Approved: { bg: "bg-green-500/20", text: "text-green-300" },
-      Rejected: { bg: "bg-red-500/20", text: "text-red-300" },
-      "In Review": { bg: "bg-blue-500/20", text: "text-blue-300" },
-    };
+    switch (status) {
+      case "Approved":
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/30">
+            Approved
+          </span>
+        );
+      case "Rejected":
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30">
+            Rejected
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
+            Pending
+          </span>
+        );
+    }
+  };
 
-    const badge = config[status] || {
-      bg: "bg-gray-500/20",
-      text: "text-gray-300",
-    };
+  const stats = {
+    total: expenses?.length || 0,
+    pending: expenses?.filter((e) => e.status === "Pending").length || 0,
+    approved: expenses?.filter((e) => e.status === "Approved").length || 0,
+    rejected: expenses?.filter((e) => e.status === "Rejected").length || 0,
+  };
 
+  if (loading) {
     return (
-      <span
-        className={`px-3 py-1 rounded-full text-xs font-semibold ${badge.bg} ${badge.text}`}
-      >
-        {status}
-      </span>
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
     );
-  };
+  }
 
-  const getEscalationLabel = (expense: ExpenseRow) => {
-    if (!expense.requiredApprovers || expense.requiredApprovers.length === 0) {
-      return "No workflow defined";
-    }
+  return (
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold mb-2">
+          <span className="gradient-text-primary">Team Expenses</span>
+        </h1>
+        <p className="text-gray-400">
+          View all expenses submitted by your team members
+        </p>
+      </div>
 
-    const currentStep = expense.currentApprovalStep ?? 0;
-    const pendingCurrent = expense.requiredApprovers.filter(
-      (approver) =>
-        (approver.step ?? 0) === currentStep && approver.status === "Pending"
-    );
-    const nextPending = expense.requiredApprovers.filter(
-      (approver) =>
-        (approver.step ?? 0) > currentStep && approver.status === "Pending"
-    );
-
-    const formatName = (approver?: { firstName?: string; lastName?: string }) =>
-      [approver?.firstName, approver?.lastName].filter(Boolean).join(" ") ||
-      "Approver";
-
-    if (expense.status === "Approved") {
-      return "Completed";
-    }
-
-    if (expense.status === "Rejected") {
-      return "Rejected by workflow";
-    }
-
-    if (pendingCurrent.length > 0) {
-      return `Waiting for ${pendingCurrent
-        .map((item) => formatName(item.user))
-        .join(", ")}`;
-    }
-
-    if (nextPending.length > 0) {
-      return `Escalated to step ${currentStep + 1} (${nextPending
-        .map((item) => formatName(item.user))
-        .join(", ")})`;
-    }
-
-    return "Awaiting workflow update";
-  };
-
-  const renderBody = () => {
-    if (loading) {
-      return (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="glass-dark p-6 rounded-xl border border-gray-700">
+          <p className="text-gray-400 text-sm mb-2">Total Expenses</p>
+          <p className="text-3xl font-bold text-white">{stats.total}</p>
         </div>
-      );
-    }
-
-    if (error) {
-      return (
-        <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-red-400" />
-          <p className="text-red-300">{error}</p>
+        <div className="glass-dark p-6 rounded-xl border border-gray-700">
+          <p className="text-gray-400 text-sm mb-2">Pending</p>
+          <p className="text-3xl font-bold text-yellow-400">{stats.pending}</p>
         </div>
-      );
-    }
+        <div className="glass-dark p-6 rounded-xl border border-gray-700">
+          <p className="text-gray-400 text-sm mb-2">Approved</p>
+          <p className="text-3xl font-bold text-green-400">{stats.approved}</p>
+        </div>
+        <div className="glass-dark p-6 rounded-xl border border-gray-700">
+          <p className="text-gray-400 text-sm mb-2">Rejected</p>
+          <p className="text-3xl font-bold text-red-400">{stats.rejected}</p>
+        </div>
+      </div>
 
-    if (expenses.length === 0) {
-      return (
-        <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg p-12 text-center">
-          <Users className="w-16 h-16 text-gray-500 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-white mb-2">
-            No expenses found
+      {/* Filters */}
+      <div className="glass-dark p-6 rounded-xl border border-gray-700 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <input
+              type="text"
+              placeholder="Search by description, category, or employee..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div className="relative">
+            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+            >
+              <option value="All">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Expenses Table */}
+      {filteredExpenses?.length === 0 ? (
+        <div className="glass-dark p-12 rounded-xl border border-gray-700 text-center">
+          <Receipt className="w-16 h-16 text-gray-500 mx-auto mb-4" />
+          <h3 className="text-xl font-semibold text-gray-300 mb-2">
+            No Team Expenses Found
           </h3>
-          <p className="text-gray-400">
-            Your team has not submitted any expenses for this filter.
+          <p className="text-gray-500">
+            {searchTerm || statusFilter !== "All"
+              ? "Try adjusting your search or filters"
+              : "Your team members haven't submitted any expenses yet."}
           </p>
         </div>
-      );
-    }
-
-    return (
-      <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700 rounded-lg overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-gray-900/50 border-b border-gray-700 text-left text-xs uppercase tracking-wider text-gray-400">
-                <th className="px-6 py-4">Expense</th>
-                <th className="px-6 py-4">Employee</th>
-                <th className="px-6 py-4">Category</th>
-                <th className="px-6 py-4">Submitted On</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Company Currency</th>
-                <th className="px-6 py-4">INR Equivalent</th>
-                <th className="px-6 py-4">Escalation</th>
-                <th className="px-6 py-4 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-700">
-              {expenses.map((expense, index) => {
-                const expenseId = expense._id || expense.id || String(index);
-                const submitted = expense.date || expense.createdAt;
-                const employee = expense.employee || expense.submittedBy;
-                const companyAmount =
-                  typeof expense.convertedAmount === "number"
-                    ? expense.convertedAmount
-                    : expense.amount;
-                const inrAmount = inrConversions[expenseId] ?? companyAmount;
-
-                return (
+      ) : (
+        <div className="glass-dark rounded-xl border border-gray-700 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-800/50 border-b border-gray-700">
+                <tr>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                    Employee
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                    Description
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                    Category
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                    Amount
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                    Date
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                    Status
+                  </th>
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-gray-300">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-700">
+                {filteredExpenses.map((expense) => (
                   <tr
-                    key={expenseId}
-                    className="hover:bg-gray-900/40 transition-colors"
+                    key={expense.id || expense._id}
+                    className="hover:bg-gray-800/30 transition-colors"
                   >
-                    <td className="px-6 py-4">
-                      <div className="text-white font-semibold">
-                        {expense.title || expense.description || "Expense"}
-                      </div>
-                      <div className="text-xs text-gray-400 mt-1">
-                        {expense.currency} {expense.amount.toFixed(2)}
-                      </div>
+                    <td className="px-6 py-4 text-white">
+                      {expense.submittedBy?.firstName}{" "}
+                      {expense.submittedBy?.lastName}
                     </td>
-                    <td className="px-6 py-4 text-gray-300">
-                      {employee
-                        ? `${employee.firstName || ""} ${
-                            employee.lastName || ""
-                          }`.trim() || employee.email
-                        : "Unknown"}
+                    <td className="px-6 py-4 text-white">
+                      {expense.description || expense.title}
                     </td>
-                    <td className="px-6 py-4 text-gray-300">
-                      {expense.category || "Other"}
+                    <td className="px-6 py-4 text-gray-400">
+                      {expense.category}
                     </td>
-                    <td className="px-6 py-4 text-gray-300">
-                      {submitted
-                        ? new Date(submitted).toLocaleDateString(undefined, {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          })
-                        : "-"}
+                    <td className="px-6 py-4 text-white font-semibold">
+                      {expense.currency} {expense.amount}
+                    </td>
+                    <td className="px-6 py-4 text-gray-400">
+                      {new Date(expense.date).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4">
                       {getStatusBadge(expense.status)}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-white font-semibold">
-                        {formatCompanyCurrency(companyAmount)}
-                      </div>
-                      {expense.conversionRate &&
-                        expense.currency !== companyCurrency && (
-                          <div className="text-xs text-gray-400 mt-1">
-                            1 {expense.currency} ={" "}
-                            {expense.conversionRate.toFixed(2)}{" "}
-                            {companyCurrency}
-                          </div>
-                        )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-white font-semibold">
-                        {formatINR(inrAmount)}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-gray-300 text-sm">
-                      {getEscalationLabel(expense)}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-center gap-3">
-                        <Link
-                          href={`/manager/approvals#${expenseId}`}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 transition-all"
+                      {expense.receiptUrl && (
+                        <a
+                          href={expense.receiptUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-2"
                         >
-                          View
-                          <ArrowUpRight className="w-4 h-4" />
-                        </Link>
-                      </div>
+                          <Eye className="w-4 h-4" />
+                          Receipt
+                        </a>
+                      )}
                     </td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
-  };
-
-  return (
-    <PanelLayout role="Manager">
-      <div className="space-y-6">
-        <div className="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20 rounded-lg p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-white mb-2">
-              Team Expenses
-            </h1>
-            <p className="text-gray-400">
-              Monitor every expense your team submits, keep track of approval
-              progress, and understand when escalation rules kick in.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="status-filter" className="text-sm text-gray-400">
-              Filter by status
-            </label>
-            <select
-              id="status-filter"
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              className="bg-gray-900/60 border border-gray-700 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {statusOptions.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-            <p className="text-sm text-gray-400">Total Submitted</p>
-            <p className="text-2xl font-bold text-white">
-              {formatCompanyCurrency(summary.total)}
-            </p>
-          </div>
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-            <p className="text-sm text-yellow-300">Pending</p>
-            <p className="text-2xl font-bold text-white">
-              {formatCompanyCurrency(summary.pending)}
-            </p>
-          </div>
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-            <p className="text-sm text-blue-300">In Review</p>
-            <p className="text-2xl font-bold text-white">
-              {formatCompanyCurrency(summary.inReview)}
-            </p>
-          </div>
-          <div className="bg-gray-800/50 border border-gray-700 rounded-lg p-4">
-            <p className="text-sm text-green-300">Approved</p>
-            <p className="text-2xl font-bold text-white">
-              {formatCompanyCurrency(summary.approved)}
-            </p>
-          </div>
-        </div>
-
-        {renderBody()}
-      </div>
-    </PanelLayout>
+      )}
+    </div>
   );
 };
 
-export default ManagerTeamExpensesPage;
+export default TeamExpensesPage;

@@ -8,15 +8,23 @@ exports.getDashboardStats = async (req, res) => {
     const { userId, role } = req.query;
     const user = req.user;
 
-    // Ensure company is available
-    if (!user.company || !user.company._id) {
-      return res.status(400).json({
+    // Validate user
+    if (!user) {
+      return res.status(401).json({
         success: false,
-        message: 'User company information is missing'
+        message: 'User not authenticated'
       });
     }
 
-    // Use user._id if userId is not provided or is invalid
+    // Validate user has company
+    if (!user.company || !user.company._id) {
+      return res.status(400).json({
+        success: false,
+        message: 'User has no associated company'
+      });
+    }
+
+    // Determine effective user ID (use provided userId or fallback to authenticated user)
     const effectiveUserId = (userId && userId !== 'undefined') ? userId : user._id;
 
     let stats = {
@@ -93,13 +101,19 @@ exports.getDashboardStats = async (req, res) => {
       stats.rejectedExpenses = await Expense.countDocuments({ ...teamExpenseQuery, status: 'Rejected' });
 
       // Get pending approvals for this manager
+      // Find expenses where this manager is a required approver with Pending status
       const pendingApprovals = await Expense.find({
         company: user.company._id,
         status: 'Pending',
-        'approvalHistory.approverId': effectiveUserId,
-        'approvalHistory.status': 'Pending'
+        'requiredApprovers': {
+          $elemMatch: {
+            user: effectiveUserId,
+            status: 'Pending'
+          }
+        }
       })
         .populate('employee', 'firstName lastName email')
+        .populate('submittedBy', 'firstName lastName email')
         .populate('company', 'name defaultCurrency')
         .sort({ createdAt: -1 })
         .limit(10);
@@ -133,6 +147,14 @@ exports.getDashboardStats = async (req, res) => {
       });
 
       stats.totalAmount = stats.pendingAmount + stats.approvedAmount + stats.rejectedAmount;
+
+      // Get manager's own expenses
+      const myExpensesCount = await Expense.countDocuments({
+        employee: effectiveUserId,
+        company: user.company._id
+      });
+
+      stats.myExpenses = myExpensesCount;
 
       stats.teamStats = {
         totalMembers: teamMemberIds.length,
