@@ -13,11 +13,35 @@ import {
   HiXCircle,
   HiClock,
 } from "react-icons/hi";
+import {
+  extractExpenseFromReceipt,
+  validateExtractedData,
+} from "@/lib/geminiOCR";
 
 export default function DashboardPage() {
   const [selectedTab, setSelectedTab] = useState("submit");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // OCR states
+  const [isProcessingOCR, setIsProcessingOCR] = useState(false);
+  const [ocrError, setOcrError] = useState<string | null>(null);
+  const [ocrSuccess, setOcrSuccess] = useState(false);
+
+  // Form states
+  const [formData, setFormData] = useState({
+    amount: "",
+    currency: "USD",
+    category: "Other",
+    date: new Date().toISOString().split("T")[0],
+    description: "",
+    merchantName: "",
+  });
+
+  // Track which fields were auto-filled by OCR
+  const [ocrFilledFields, setOcrFilledFields] = useState<Set<string>>(
+    new Set()
+  );
 
   const tabs = [
     { id: "submit", label: "Submit Expense", icon: HiDocumentAdd },
@@ -52,9 +76,85 @@ export default function DashboardPage() {
     },
   ];
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setReceiptFile(e.target.files[0]);
+      const file = e.target.files[0];
+      setReceiptFile(file);
+      setOcrError(null);
+      setOcrSuccess(false);
+
+      // Start OCR processing
+      setIsProcessingOCR(true);
+
+      try {
+        // Extract data from receipt using Gemini AI
+        const extractedData = await extractExpenseFromReceipt(file);
+
+        // Validate extracted data
+        const validation = validateExtractedData(extractedData);
+
+        // Auto-fill form ONLY with data extracted from the image
+        const filled = new Set<string>();
+
+        const newFormData = {
+          amount: extractedData.amount?.toString() || "",
+          currency: extractedData.currency || "USD",
+          category: extractedData.category || "Other",
+          date: extractedData.date || "", // Empty if not found in image
+          description: extractedData.description || "",
+          merchantName:
+            extractedData.merchantName === "Unknown"
+              ? ""
+              : extractedData.merchantName || "",
+        };
+
+        // Track which fields were filled from the receipt
+        if (extractedData.amount) filled.add("amount");
+        if (extractedData.currency && extractedData.currency !== "USD")
+          filled.add("currency");
+        if (extractedData.category && extractedData.category !== "Other")
+          filled.add("category");
+        if (extractedData.date) filled.add("date");
+        if (extractedData.description) filled.add("description");
+        if (
+          extractedData.merchantName &&
+          extractedData.merchantName !== "Unknown"
+        )
+          filled.add("merchantName");
+
+        setFormData(newFormData);
+        setOcrFilledFields(filled);
+
+        // Show appropriate feedback based on validation
+        if (validation.isValid) {
+          setOcrSuccess(true);
+          setOcrError(null);
+        } else if (extractedData.confidence > 0.4) {
+          // Partial success - some data extracted
+          setOcrSuccess(true);
+          setOcrError(
+            `⚠️ Some details couldn't be extracted from the receipt:\n• ${validation.errors.join(
+              "\n• "
+            )}\n\nPlease fill in the missing fields manually.`
+          );
+        } else {
+          // Low confidence - poor image quality
+          setOcrSuccess(false);
+          setOcrError(
+            `❌ Could not extract data reliably:\n• ${validation.errors.join(
+              "\n• "
+            )}\n\nPlease try:\n1. Take a clearer photo with better lighting\n2. Ensure the receipt is flat and in focus\n3. Or fill in the form manually`
+          );
+        }
+      } catch (error: any) {
+        console.error("OCR Error:", error);
+        setOcrError(
+          error.message ||
+            "Failed to extract data from receipt. Please fill in manually."
+        );
+      } finally {
+        setIsProcessingOCR(false);
+      }
     }
   };
 
@@ -158,18 +258,73 @@ export default function DashboardPage() {
             </h2>
 
             <form className="space-y-6">
+              {/* OCR Status Messages */}
+              {isProcessingOCR && (
+                <div className="flex items-center gap-3 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                  <div className="animate-spin">
+                    <HiClock className="w-5 h-5 text-blue-400" />
+                  </div>
+                  <div>
+                    <p className="text-blue-400 font-medium">
+                      Processing receipt with AI...
+                    </p>
+                    <p className="text-blue-300 text-sm">
+                      Extracting expense information using Gemini AI
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {ocrSuccess && !isProcessingOCR && (
+                <div className="flex items-center gap-3 p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
+                  <HiCheckCircle className="w-5 h-5 text-green-400" />
+                  <div>
+                    <p className="text-green-400 font-medium">
+                      Receipt scanned successfully! 📸
+                    </p>
+                    <p className="text-green-300 text-sm">
+                      Data extracted from your receipt image. Please review the
+                      auto-filled fields below.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {ocrError && !isProcessingOCR && (
+                <div className="flex items-start gap-3 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                  <HiXCircle className="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-yellow-400 font-medium">OCR Warning</p>
+                    <div className="text-yellow-300 text-sm whitespace-pre-line">
+                      {ocrError}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid md:grid-cols-2 gap-6">
                 {/* Amount */}
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Amount
+                    Amount *
+                    {ocrFilledFields.has("amount") && (
+                      <span className="ml-2 text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">
+                        ✓ From Receipt
+                      </span>
+                    )}
                   </label>
                   <div className="relative">
                     <HiCurrencyDollar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <input
                       type="number"
                       placeholder="0.00"
+                      value={formData.amount}
+                      onChange={(e) =>
+                        setFormData({ ...formData, amount: e.target.value })
+                      }
                       className="w-full pl-10 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500"
+                      step="0.01"
+                      required
                     />
                   </div>
                 </div>
@@ -177,29 +332,58 @@ export default function DashboardPage() {
                 {/* Currency */}
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Currency
+                    Currency *
+                    {ocrFilledFields.has("currency") && (
+                      <span className="ml-2 text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">
+                        ✓ From Receipt
+                      </span>
+                    )}
                   </label>
-                  <select className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500">
-                    <option>USD</option>
-                    <option>EUR</option>
-                    <option>GBP</option>
-                    <option>INR</option>
+                  <select
+                    value={formData.currency}
+                    onChange={(e) =>
+                      setFormData({ ...formData, currency: e.target.value })
+                    }
+                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                  >
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - British Pound</option>
+                    <option value="INR">INR - Indian Rupee</option>
+                    <option value="JPY">JPY - Japanese Yen</option>
+                    <option value="CAD">CAD - Canadian Dollar</option>
+                    <option value="AUD">AUD - Australian Dollar</option>
                   </select>
                 </div>
 
                 {/* Category */}
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Category
+                    Category *
+                    {ocrFilledFields.has("category") && (
+                      <span className="ml-2 text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">
+                        ✓ From Receipt
+                      </span>
+                    )}
                   </label>
                   <div className="relative">
                     <HiTag className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                    <select className="w-full pl-10 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500">
-                      <option>Travel</option>
-                      <option>Food & Dining</option>
-                      <option>Office Supplies</option>
-                      <option>Accommodation</option>
-                      <option>Other</option>
+                    <select
+                      value={formData.category}
+                      onChange={(e) =>
+                        setFormData({ ...formData, category: e.target.value })
+                      }
+                      className="w-full pl-10 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                    >
+                      <option value="Travel">Travel</option>
+                      <option value="Food & Dining">Food & Dining</option>
+                      <option value="Office Supplies">Office Supplies</option>
+                      <option value="Accommodation">Accommodation</option>
+                      <option value="Entertainment">Entertainment</option>
+                      <option value="Transportation">Transportation</option>
+                      <option value="Healthcare">Healthcare</option>
+                      <option value="Utilities">Utilities</option>
+                      <option value="Other">Other</option>
                     </select>
                   </div>
                 </div>
@@ -207,34 +391,75 @@ export default function DashboardPage() {
                 {/* Date */}
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Date
+                    Date *
+                    {ocrFilledFields.has("date") && (
+                      <span className="ml-2 text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">
+                        ✓ From Receipt
+                      </span>
+                    )}
                   </label>
                   <div className="relative">
                     <HiCalendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                     <input
                       type="date"
+                      value={formData.date}
+                      onChange={(e) =>
+                        setFormData({ ...formData, date: e.target.value })
+                      }
                       className="w-full pl-10 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                      required
                     />
                   </div>
                 </div>
               </div>
 
+              {/* Merchant Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Merchant/Vendor Name
+                  {ocrFilledFields.has("merchantName") && (
+                    <span className="ml-2 text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">
+                      ✓ From Receipt
+                    </span>
+                  )}
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g., Amazon, Uber, Starbucks"
+                  value={formData.merchantName}
+                  onChange={(e) =>
+                    setFormData({ ...formData, merchantName: e.target.value })
+                  }
+                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+              </div>
+
               {/* Description */}
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Description
+                  Description *
+                  {ocrFilledFields.has("description") && (
+                    <span className="ml-2 text-xs px-2 py-0.5 bg-green-500/20 text-green-400 rounded-full">
+                      ✓ From Receipt
+                    </span>
+                  )}
                 </label>
                 <textarea
                   rows={4}
                   placeholder="Enter expense details..."
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
                   className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  required
                 />
               </div>
 
               {/* Receipt Upload */}
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Receipt (OCR Enabled)
+                  Receipt (AI OCR Enabled 🤖)
                 </label>
                 <input
                   ref={fileInputRef}
@@ -242,28 +467,68 @@ export default function DashboardPage() {
                   accept="image/*"
                   onChange={handleFileUpload}
                   className="hidden"
+                  disabled={isProcessingOCR}
                 />
                 <div
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-gray-700 rounded-lg p-8 text-center cursor-pointer hover:border-red-500 transition-all"
+                  onClick={() =>
+                    !isProcessingOCR && fileInputRef.current?.click()
+                  }
+                  className={`border-2 border-dashed rounded-lg p-8 text-center transition-all ${
+                    isProcessingOCR
+                      ? "border-blue-500 bg-blue-500/5 cursor-wait"
+                      : receiptFile
+                      ? "border-green-500 bg-green-500/5 cursor-pointer hover:bg-green-500/10"
+                      : "border-gray-700 cursor-pointer hover:border-red-500 hover:bg-red-500/5"
+                  }`}
                 >
-                  {receiptFile ? (
-                    <div className="flex items-center justify-center space-x-2">
-                      <HiCheckCircle className="w-6 h-6 text-green-400" />
-                      <span className="text-white">{receiptFile.name}</span>
+                  {isProcessingOCR ? (
+                    <div className="flex flex-col items-center space-y-3">
+                      <div className="animate-spin">
+                        <HiClock className="w-12 h-12 text-blue-400" />
+                      </div>
+                      <p className="text-blue-400 font-medium">
+                        Analyzing receipt with Gemini AI...
+                      </p>
+                      <p className="text-blue-300 text-sm">
+                        This may take a few seconds
+                      </p>
+                    </div>
+                  ) : receiptFile ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-center space-x-2">
+                        <HiCheckCircle className="w-6 h-6 text-green-400" />
+                        <span className="text-white font-medium">
+                          {receiptFile.name}
+                        </span>
+                      </div>
+                      {ocrSuccess && (
+                        <p className="text-green-400 text-sm">
+                          ✓ Data extracted successfully
+                        </p>
+                      )}
+                      <p className="text-gray-400 text-sm">
+                        Click to upload a different receipt
+                      </p>
                     </div>
                   ) : (
                     <>
                       <HiCamera className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                      <p className="text-gray-400 mb-2">
+                      <p className="text-gray-300 mb-2 font-medium">
                         Click to upload receipt
                       </p>
-                      <p className="text-gray-500 text-sm">
-                        OCR will automatically extract data
+                      <p className="text-gray-500 text-sm mb-1">
+                        AI will automatically extract expense details
+                      </p>
+                      <p className="text-gray-600 text-xs">
+                        Supported: JPG, PNG, WEBP (Max 5MB)
                       </p>
                     </>
                   )}
                 </div>
+                <p className="text-gray-500 text-xs mt-2">
+                  💡 Tip: For best results, use clear, well-lit photos with
+                  readable text
+                </p>
               </div>
 
               {/* Submit Button */}
