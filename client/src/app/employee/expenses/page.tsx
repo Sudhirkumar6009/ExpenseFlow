@@ -26,20 +26,8 @@ const MyExpensesPage = () => {
       setLoading(true);
       const userData = await api.getCurrentUser();
       setUser(userData);
-
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-      // Use submittedBy filter to match server API
       const data = await api.getExpenses({ submittedBy: userData.id });
-      setExpenses(data);
-=======
-      const data = await api.getExpenses({ employeeId: userData.id });
       setExpenses(Array.isArray(data) ? data : []);
->>>>>>> Stashed changes
-=======
-      const data = await api.getExpenses({ employeeId: userData.id });
-      setExpenses(Array.isArray(data) ? data : []);
->>>>>>> Stashed changes
     } catch (error) {
       console.error('Error fetching expenses:', error);
       setExpenses([]);
