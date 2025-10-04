@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 
-interface User {
+interface UserDetails {
   _id: string;
   email: string;
   firstName?: string;
@@ -24,20 +24,20 @@ interface User {
   department?: string;
   employeeId?: string;
   phone?: string;
-  manager?: User;
+  manager?: UserDetails;
   company: any;
   isActive: boolean;
   createdAt: string;
 }
 
 const UserManagementPage = () => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<UserDetails[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<UserDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('All');
   const [showModal, setShowModal] = useState(false);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editingUser, setEditingUser] = useState<UserDetails | null>(null);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -61,9 +61,8 @@ const UserManagementPage = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await api.getUsers('');
-      const usersData = response.data || response;
-      setUsers(usersData);
+      const usersData = await api.getUsers('') as any;
+      setUsers(usersData as UserDetails[]);
     } catch (error) {
       console.error('Error fetching users:', error);
       alert('Failed to fetch users');
@@ -108,7 +107,7 @@ const UserManagementPage = () => {
     setShowModal(true);
   };
 
-  const handleEditUser = (user: User) => {
+  const handleEditUser = (user: UserDetails) => {
     setEditingUser(user);
     setFormData({
       email: user.email,

@@ -92,7 +92,7 @@ const AllExpensesPage = () => {
     try {
       setLoading(true);
       const response = await api.getExpenses({});
-      const expensesData = response.data || response;
+      const expensesData = (response as any).data || response;
       setExpenses(expensesData);
     } catch (error) {
       console.error('Error fetching expenses:', error);

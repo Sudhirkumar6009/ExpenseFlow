@@ -94,8 +94,8 @@ const ApprovalFlowManagementPage = () => {
         api.getApprovalFlows(''),
         api.getUsers(''),
       ]);
-      setFlows(flowsResponse.data || flowsResponse);
-      setUsers(usersResponse.data || usersResponse);
+      setFlows(Array.isArray(flowsResponse) ? flowsResponse : (flowsResponse as any)?.data || []);
+      setUsers(Array.isArray(usersResponse) ? usersResponse : (usersResponse as any)?.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);
       alert('Failed to fetch data');
@@ -182,7 +182,16 @@ const ApprovalFlowManagementPage = () => {
       applicableCategories: formData.applicableCategories,
       minAmount: formData.minAmount ? parseFloat(formData.minAmount) : undefined,
       maxAmount: formData.maxAmount ? parseFloat(formData.maxAmount) : undefined,
-      approvers: validApprovers,
+      approvers: validApprovers.map(approver => {
+        const user = users.find(u => u._id === approver.user);
+        return {
+          order: approver.step,
+          approverId: approver.user,
+          approverName: user ? `${user.firstName} ${user.lastName}` : 'Unknown',
+          approverRole: user?.role || 'Unknown',
+          status: 'Pending' as const
+        };
+      }),
       rules: {
         requireSequential: formData.requireSequential,
         percentageRequired: formData.percentageRequired,
