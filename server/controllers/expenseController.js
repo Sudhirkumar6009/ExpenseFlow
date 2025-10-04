@@ -799,6 +799,58 @@ exports.approveExpense = async (req, res) => {
       });
     }
 
+    // ===== CFO FINAL APPROVAL AUTHORITY =====
+    // If user is CFO, they have final approval authority
+    if (req.user.role === 'CFO' && action === 'Approved') {
+      // Auto-approve all pending approvers
+      expense.requiredApprovers.forEach(ra => {
+        if (ra.status === 'Pending') {
+          ra.status = 'Approved';
+        }
+      });
+      
+      // Mark expense as approved
+      expense.status = 'Approved';
+      
+      // Add CFO approval to history
+      expense.addApproval(
+        req.user.id, 
+        'Approved', 
+        comments || 'Approved by CFO - Final Approval', 
+        999 // CFO approval step (highest priority)
+      );
+      
+      await expense.save();
+
+      const updatedExpense = await Expense.findById(expense._id)
+        .populate('submittedBy', 'firstName lastName email role')
+        .populate('company', 'name defaultCurrency')
+        .populate('approvalFlow', 'name')
+        .populate('requiredApprovers.user', 'firstName lastName email role')
+        .populate('approvalHistory.approver', 'firstName lastName email role');
+
+      return res.status(200).json({
+        success: true,
+        message: 'Expense approved by CFO - Final Approval',
+        data: updatedExpense
+      });
+    }
+
+    // If CFO is rejecting, process normally
+    if (req.user.role === 'CFO' && action === 'Rejected') {
+      expense.status = 'Rejected';
+      expense.rejectionReason = comments || 'Rejected by CFO';
+      expense.addApproval(req.user.id, 'Rejected', comments, 999);
+      await expense.save();
+
+      return res.status(200).json({
+        success: true,
+        message: 'Expense rejected by CFO',
+        data: expense
+      });
+    }
+    // ===== END CFO LOGIC =====
+
     // Find if user is a required approver
     const approverIndex = expense.requiredApprovers.findIndex(
       ra => ra.user._id.toString() === req.user.id && ra.status === 'Pending'

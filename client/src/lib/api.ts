@@ -122,17 +122,29 @@ class ApiClient {
   // Users
   async getUsers(companyId: string): Promise<User[]> {
     const response = await this.client.get(`/api/users?companyId=${companyId}`);
-    return response.data;
+    // Backend returns { success: true, data: users }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async createUser(userData: Partial<User>): Promise<User> {
     const response = await this.client.post('/api/users', userData);
-    return response.data;
+    // Backend returns { success: true, data: user }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async updateUser(userId: string, userData: Partial<User>): Promise<User> {
     const response = await this.client.put(`/api/users/${userId}`, userData);
-    return response.data;
+    // Backend returns { success: true, data: user }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async deleteUser(userId: string): Promise<void> {
@@ -141,51 +153,84 @@ class ApiClient {
 
   async assignManager(employeeId: string, managerId: string): Promise<User> {
     const response = await this.client.post(`/api/users/${employeeId}/assign-manager`, { managerId });
-    return response.data;
+    // Backend returns { success: true, data: user }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async changeUserRole(userId: string, role: string): Promise<User> {
     const response = await this.client.post(`/api/users/${userId}/change-role`, { role });
-    return response.data;
+    // Backend returns { success: true, data: user }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   // Company
   async getCompany(companyId: string): Promise<Company> {
     const response = await this.client.get(`/api/companies/${companyId}`);
     // Backend returns { success: true, data: company }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
     return response.data.data || response.data;
   }
 
   async updateCompany(companyId: string, companyData: Partial<Company>): Promise<Company> {
     const response = await this.client.put(`/api/companies/${companyId}`, companyData);
-    return response.data;
+    // Backend returns { success: true, data: company }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   // Expenses
   async getExpenses(filters?: {
     employeeId?: string;
+    submittedBy?: string;
     status?: string;
     startDate?: string;
     endDate?: string;
   }): Promise<Expense[]> {
     const params = new URLSearchParams(filters as any);
     const response = await this.client.get(`/api/expenses?${params}`);
-    return response.data;
+    // Backend returns { success: true, data: expenses, ... }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    // Fallback for different response formats
+    return response.data.data || response.data;
   }
 
   async getExpenseById(expenseId: string): Promise<Expense> {
     const response = await this.client.get(`/api/expenses/${expenseId}`);
-    return response.data;
+    // Backend returns { success: true, data: expense }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async createExpense(expenseData: Partial<Expense>): Promise<Expense> {
     const response = await this.client.post('/api/expenses', expenseData);
-    return response.data;
+    // Backend returns { success: true, data: expense }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async updateExpense(expenseId: string, expenseData: Partial<Expense>): Promise<Expense> {
     const response = await this.client.put(`/api/expenses/${expenseId}`, expenseData);
-    return response.data;
+    // Backend returns { success: true, data: expense }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async deleteExpense(expenseId: string): Promise<void> {
@@ -217,17 +262,29 @@ class ApiClient {
   // Approvals
   async getApprovalFlows(companyId: string): Promise<ApprovalFlow[]> {
     const response = await this.client.get(`/api/approval-flows?companyId=${companyId}`);
-    return response.data;
+    // Backend returns { success: true, data: flows }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async createApprovalFlow(flowData: Partial<ApprovalFlow>): Promise<ApprovalFlow> {
     const response = await this.client.post('/api/approval-flows', flowData);
-    return response.data;
+    // Backend returns { success: true, data: flow }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async updateApprovalFlow(flowId: string, flowData: Partial<ApprovalFlow>): Promise<ApprovalFlow> {
     const response = await this.client.put(`/api/approval-flows/${flowId}`, flowData);
-    return response.data;
+    // Backend returns { success: true, data: flow }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async deleteApprovalFlow(flowId: string): Promise<void> {
@@ -236,17 +293,29 @@ class ApiClient {
 
   async approveExpense(expenseId: string, comment?: string): Promise<Expense> {
     const response = await this.client.post(`/api/expenses/${expenseId}/approve`, { comment });
-    return response.data;
+    // Backend returns { success: true, data: expense }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async rejectExpense(expenseId: string, comment: string): Promise<Expense> {
     const response = await this.client.post(`/api/expenses/${expenseId}/reject`, { comment });
-    return response.data;
+    // Backend returns { success: true, data: expense }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   async getPendingApprovals(approverId: string): Promise<Expense[]> {
     const response = await this.client.get(`/api/approvals/pending?approverId=${approverId}`);
-    return response.data;
+    // Backend returns { success: true, data: expenses }
+    if (response.data.success && response.data.data) {
+      return response.data.data;
+    }
+    return response.data.data || response.data;
   }
 
   // Dashboard Stats

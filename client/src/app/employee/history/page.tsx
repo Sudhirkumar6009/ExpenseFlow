@@ -16,13 +16,14 @@ const ExpenseHistoryPage = () => {
     try {
       setLoading(true);
       const userData = await api.getCurrentUser();
-      const data = await api.getExpenses({ employeeId: userData.id });
+      const data = await api.getExpenses({ submittedBy: userData.id });
       
       // Filter only approved and rejected expenses
-      const history = data.filter((e: any) => e.status === 'Approved' || e.status === 'Rejected');
+      const history = Array.isArray(data) ? data.filter((e: any) => e.status === 'Approved' || e.status === 'Rejected') : [];
       setExpenses(history);
     } catch (error) {
       console.error('Error fetching expense history:', error);
+      setExpenses([]);
     } finally {
       setLoading(false);
     }
@@ -36,8 +37,8 @@ const ExpenseHistoryPage = () => {
     );
   }
 
-  const approvedExpenses = expenses.filter((e) => e.status === 'Approved');
-  const rejectedExpenses = expenses.filter((e) => e.status === 'Rejected');
+  const approvedExpenses = expenses?.filter((e) => e.status === 'Approved') || [];
+  const rejectedExpenses = expenses?.filter((e) => e.status === 'Rejected') || [];
   const totalApproved = approvedExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
   const totalRejected = rejectedExpenses.reduce((sum, e) => sum + (e.amount || 0), 0);
 
