@@ -13,7 +13,8 @@ const {
   rejectExpense,
   getTeamExpenses,
   overrideApprove,
-  processReceiptOCR
+  processReceiptOCR,
+  uploadReceipt
 } = require('../controllers/expenseController');
 const { protect, authorize } = require('../middleware/auth');
 
@@ -44,6 +45,9 @@ router.route('/')
 router.post('/:id/approve', authorize('Manager', 'Admin'), approveExpense);
 router.post('/:id/reject', authorize('Manager', 'Admin'), rejectExpense);
 router.post('/:id/override-approve', authorize('Admin'), overrideApprove);
+
+// Receipt upload route (must be before /:id route)
+router.post('/:id/receipt', uploadReceipt);
 
 router.route('/:id')
   .get(getExpense)            // Get single expense

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/admin/AdminLayout';
+import PanelLayout from '@/components/layout/PanelLayout';
 import {
   Receipt,
   Search,
@@ -202,7 +202,7 @@ const AllExpensesPage = () => {
     .reduce((sum, expense) => sum + expense.amount, 0);
 
   return (
-    <AdminLayout>
+    <PanelLayout role="Admin">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -618,7 +618,7 @@ const AllExpensesPage = () => {
           </div>
         </div>
       )}
-    </AdminLayout>
+    </PanelLayout>
   );
 };
 
