@@ -130,6 +130,7 @@ export default function Header() {
               </div>
             </div>
           </div>
+        </div>
         </nav>
 
         {/* Search Bar */}
