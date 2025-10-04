@@ -22,12 +22,6 @@ exports.registerAdmin = async (req, res) => {
       companyName,
       country,
       defaultCurrency,
-<<<<<<< HEAD
-      countryCode,
-      managerId,
-      department,
-=======
->>>>>>> 0a2f64d3 (feat: Complete authentication system with MongoDB integration)
       phone
     } = req.body;
 
@@ -62,68 +56,9 @@ exports.registerAdmin = async (req, res) => {
       });
     }
 
-<<<<<<< HEAD
-    let company;
-
-    // If companyId is provided, use existing company
-    if (companyId) {
-      company = await Company.findById(companyId);
-      if (!company) {
-        return res.status(404).json({
-          success: false,
-          message: 'Company not found'
-        });
-      }
-    } 
-    // If creating new company (usually for first Admin user)
-    else if (companyName) {
-      // Check if company with same name exists
-      const existingCompany = await Company.findOne({ name: companyName });
-      if (existingCompany) {
-        return res.status(400).json({
-          success: false,
-          message: 'Company with this name already exists. Please use companyId to join existing company.'
-        });
-      }
-
-      // Get currency based on country if countryCode is provided
-      let companyCurrency = defaultCurrency || 'USD';
-      let companyCountry = null;
-      
-      if (countryCode) {
-        try {
-          // Fetch currency for the country
-          companyCurrency = await currencyService.getCurrencyByCountry(countryCode);
-          
-          // Get country details
-          const countries = await currencyService.getCountriesWithCurrencies();
-          const countryData = countries.find(c => c.code === countryCode);
-          if (countryData) {
-            companyCountry = countryData.name;
-          }
-        } catch (error) {
-          console.error('Error fetching country currency:', error);
-          // Continue with default currency if API fails
-        }
-      }
-
-      company = await Company.create({
-        name: companyName,
-        defaultCurrency: companyCurrency,
-        countryCode: countryCode,
-        country: companyCountry,
-        settings: {
-          requireManagerApproval: true,
-          autoApproveThreshold: 0,
-          allowMultipleCurrencies: true
-        }
-      });
-    } else {
-=======
     // Check if company with same name exists
     const existingCompany = await Company.findOne({ name: companyName });
     if (existingCompany) {
->>>>>>> 0a2f64d3 (feat: Complete authentication system with MongoDB integration)
       return res.status(400).json({
         success: false,
         message: 'Company with this name already exists'
