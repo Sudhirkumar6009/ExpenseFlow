@@ -14,16 +14,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Database connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/expense-management', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/expense-management')
 .then(() => console.log('MongoDB connected successfully'))
 .catch(err => console.error('MongoDB connection error:', err));
 
-// Routes (to be implemented)
+// Routes
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/users', require('./routes/users'));
 // app.use('/api/companies', require('./routes/companies'));
-// app.use('/api/users', require('./routes/users'));
 // app.use('/api/expenses', require('./routes/expenses'));
 // app.use('/api/approval-flows', require('./routes/approvalFlows'));
 
@@ -37,10 +35,16 @@ app.use((err, req, res, next) => {
   });
 });
 
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+    console.log(`Server running on port ${PORT}`);
+    console.log(`http://localhost:${PORT}`);
+});
+
+app.get('/', (req, res) => {
+  res.send('Expense Management System API is running');
 });
 
 module.exports = app;

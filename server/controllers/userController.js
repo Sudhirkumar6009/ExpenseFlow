@@ -1,0 +1,231 @@
+const { User, Company } = require('../models');
+
+// @desc    Get all users in company
+// @route   GET /api/users
+// @access  Private (Admin, Manager)
+exports.getUsers = async (req, res) => {
+  try {
+    const query = { company: req.user.company._id };
+
+    // Add filters if provided
+    if (req.query.role) {
+      query.role = req.query.role;
+    }
+
+    if (req.query.isActive !== undefined) {
+      query.isActive = req.query.isActive === 'true';
+    }
+
+    const users = await User.find(query)
+      .select('-password')
+      .populate('company', 'name defaultCurrency')
+      .populate('manager', 'firstName lastName email')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: users.length,
+      data: users
+    });
+  } catch (error) {
+    console.error('Get users error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Get single user
+// @route   GET /api/users/:id
+// @access  Private
+exports.getUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id)
+      .select('-password')
+      .populate('company', 'name defaultCurrency')
+      .populate('manager', 'firstName lastName email role');
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Check if user belongs to same company (unless admin)
+    if (req.user.role !== 'Admin' && 
+        user.company._id.toString() !== req.user.company._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to access this user'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: user
+    });
+  } catch (error) {
+    console.error('Get user error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Update user (Admin only)
+// @route   PUT /api/users/:id
+// @access  Private (Admin)
+exports.updateUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Check if user belongs to same company
+    if (user.company.toString() !== req.user.company._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to update this user'
+      });
+    }
+
+    // Fields that can be updated by admin
+    const allowedUpdates = {
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
+      role: req.body.role,
+      manager: req.body.manager,
+      department: req.body.department,
+      phone: req.body.phone,
+      isActive: req.body.isActive
+    };
+
+    // Remove undefined fields
+    Object.keys(allowedUpdates).forEach(key => 
+      allowedUpdates[key] === undefined && delete allowedUpdates[key]
+    );
+
+    // Validate manager if provided
+    if (allowedUpdates.manager) {
+      const manager = await User.findById(allowedUpdates.manager);
+      if (!manager || manager.company.toString() !== user.company.toString()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid manager or manager not in same company'
+        });
+      }
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.params.id,
+      allowedUpdates,
+      {
+        new: true,
+        runValidators: true
+      }
+    ).select('-password')
+     .populate('company', 'name defaultCurrency')
+     .populate('manager', 'firstName lastName email');
+
+    res.status(200).json({
+      success: true,
+      message: 'User updated successfully',
+      data: updatedUser
+    });
+
+  } catch (error) {
+    console.error('Update user error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Delete user (Admin only)
+// @route   DELETE /api/users/:id
+// @access  Private (Admin)
+exports.deleteUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Check if user belongs to same company
+    if (user.company.toString() !== req.user.company._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to delete this user'
+      });
+    }
+
+    // Prevent deleting self
+    if (user._id.toString() === req.user.id) {
+      return res.status(400).json({
+        success: false,
+        message: 'You cannot delete your own account'
+      });
+    }
+
+    await user.deleteOne();
+
+    res.status(200).json({
+      success: true,
+      message: 'User deleted successfully',
+      data: {}
+    });
+
+  } catch (error) {
+    console.error('Delete user error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Get users by manager
+// @route   GET /api/users/manager/:managerId
+// @access  Private
+exports.getUsersByManager = async (req, res) => {
+  try {
+    const users = await User.find({ 
+      manager: req.params.managerId,
+      company: req.user.company._id 
+    })
+    .select('-password')
+    .populate('company', 'name defaultCurrency')
+    .populate('manager', 'firstName lastName email');
+
+    res.status(200).json({
+      success: true,
+      count: users.length,
+      data: users
+    });
+
+  } catch (error) {
+    console.error('Get users by manager error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};

@@ -10,7 +10,6 @@ const companySchema = new mongoose.Schema({
   defaultCurrency: {
     type: String,
     required: [true, 'Default currency is required'],
-    enum: ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'CAD', 'AUD'],
     default: 'USD'
   },
   address: {
