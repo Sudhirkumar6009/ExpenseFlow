@@ -23,8 +23,15 @@ const expenseSchema = new mongoose.Schema({
   currency: {
     type: String,
     required: [true, 'Currency is required'],
-    enum: ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'CAD', 'AUD', 'CNY', 'CHF'],
     default: 'USD'
+  },
+  convertedAmount: {
+    type: Number,
+    comment: 'Amount converted to company default currency'
+  },
+  conversionRate: {
+    type: Number,
+    comment: 'Exchange rate used for conversion'
   },
   category: {
     type: String,
@@ -37,6 +44,11 @@ const expenseSchema = new mongoose.Schema({
     required: [true, 'Description is required'],
     trim: true
   },
+  merchantName: {
+    type: String,
+    trim: true,
+    comment: 'Name of merchant/restaurant extracted from OCR'
+  },
   date: {
     type: Date,
     required: [true, 'Expense date is required'],
@@ -44,7 +56,7 @@ const expenseSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['Pending', 'Approved', 'Rejected'],
+    enum: ['Pending', 'Approved', 'Rejected', 'In Review'],
     default: 'Pending'
   },
   approvalHistory: [{
@@ -65,6 +77,10 @@ const expenseSchema = new mongoose.Schema({
     timestamp: {
       type: Date,
       default: Date.now
+    },
+    step: {
+      type: Number,
+      comment: 'Approval step number in workflow'
     }
   }],
   receiptUrl: {
@@ -73,13 +89,48 @@ const expenseSchema = new mongoose.Schema({
   receiptUrls: [{
     type: String
   }],
+  ocrData: {
+    extractedText: String,
+    confidence: Number,
+    processedAt: Date,
+    wasAutoFilled: {
+      type: Boolean,
+      default: false
+    }
+  },
+  lineItems: [{
+    description: String,
+    amount: Number,
+    category: String
+  }],
   approvalFlow: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'ApprovalFlow'
   },
-  currentApprovalLevel: {
+  currentApprovalStep: {
     type: Number,
-    default: 0
+    default: 0,
+    comment: 'Current step in approval workflow'
+  },
+  requiredApprovers: [{
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    step: Number,
+    status: {
+      type: String,
+      enum: ['Pending', 'Approved', 'Rejected'],
+      default: 'Pending'
+    }
+  }],
+  managerApprovalRequired: {
+    type: Boolean,
+    default: true
+  },
+  managerApproved: {
+    type: Boolean,
+    default: false
   },
   rejectionReason: String,
   notes: String
@@ -100,20 +151,22 @@ expenseSchema.virtual('displayAmount').get(function() {
 
 // Method to check if expense can be edited
 expenseSchema.methods.canEdit = function() {
-  return ['Rejected'].includes(this.status);
+  return ['Rejected', 'Pending'].includes(this.status);
 };
 
 // Method to add approval record
-expenseSchema.methods.addApproval = function(approverId, status, comments = '') {
+expenseSchema.methods.addApproval = function(approverId, status, comments = '', step = null) {
   this.approvalHistory.push({
     approver: approverId,
     status: status,
-    comments: comments
+    comments: comments,
+    step: step
   });
-  
-  if (status === 'Approved' || status === 'Rejected') {
-    this.status = status;
-  }
+};
+
+// Method to get next pending approvers
+expenseSchema.methods.getNextApprovers = function() {
+  return this.requiredApprovers.filter(ra => ra.status === 'Pending' && ra.step === this.currentApprovalStep);
 };
 
 module.exports = mongoose.model('Expense', expenseSchema);

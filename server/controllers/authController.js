@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { User, Company } = require('../models');
+const currencyService = require('../utils/currencyService');
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -22,6 +23,7 @@ exports.register = async (req, res) => {
       companyId,
       companyName,
       defaultCurrency,
+      countryCode,
       managerId,
       department,
       phone
@@ -74,9 +76,37 @@ exports.register = async (req, res) => {
         });
       }
 
+      // Get currency based on country if countryCode is provided
+      let companyCurrency = defaultCurrency || 'USD';
+      let companyCountry = null;
+      
+      if (countryCode) {
+        try {
+          // Fetch currency for the country
+          companyCurrency = await currencyService.getCurrencyByCountry(countryCode);
+          
+          // Get country details
+          const countries = await currencyService.getCountriesWithCurrencies();
+          const countryData = countries.find(c => c.code === countryCode);
+          if (countryData) {
+            companyCountry = countryData.name;
+          }
+        } catch (error) {
+          console.error('Error fetching country currency:', error);
+          // Continue with default currency if API fails
+        }
+      }
+
       company = await Company.create({
         name: companyName,
-        defaultCurrency: defaultCurrency || 'USD'
+        defaultCurrency: companyCurrency,
+        countryCode: countryCode,
+        country: companyCountry,
+        settings: {
+          requireManagerApproval: true,
+          autoApproveThreshold: 0,
+          allowMultipleCurrencies: true
+        }
       });
     } else {
       return res.status(400).json({

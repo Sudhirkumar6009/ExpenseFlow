@@ -1,4 +1,166 @@
 const { Expense, Company, User, ApprovalFlow } = require('../models');
+const currencyService = require('../utils/currencyService');
+const ocrService = require('../utils/ocrService');
+const multer = require('multer');
+const path = require('path');
+
+// Configure multer for file uploads
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|pdf/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    
+    if (extname && mimetype) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Only images (JPEG, PNG) and PDF files are allowed'));
+    }
+  }
+}).single('receipt');
+
+// Helper function to setup approval workflow for expense
+async function setupApprovalWorkflow(expense, user, company) {
+  // Get company settings
+  const companySettings = company.settings || {};
+  
+  // Check if manager approval is required
+  const requireManagerApproval = companySettings.requireManagerApproval !== false;
+  expense.managerApprovalRequired = requireManagerApproval && user.manager;
+
+  // Find applicable approval flow
+  let approvalFlow = null;
+  const flows = await ApprovalFlow.find({
+    company: company._id,
+    isActive: true
+  });
+
+  // Find matching flow
+  for (const flow of flows) {
+    if (flow.matchesExpense(expense)) {
+      approvalFlow = flow;
+      break;
+    }
+  }
+
+  // If no specific flow, get default
+  if (!approvalFlow) {
+    approvalFlow = await ApprovalFlow.findOne({
+      company: company._id,
+      isDefault: true,
+      isActive: true
+    });
+  }
+
+  if (approvalFlow) {
+    expense.approvalFlow = approvalFlow._id;
+    
+    // Setup required approvers based on workflow
+    const approvers = approvalFlow.approvers.sort((a, b) => a.step - b.step);
+    expense.requiredApprovers = [];
+
+    // If manager approval required, add manager as step 0
+    if (expense.managerApprovalRequired && user.manager) {
+      expense.requiredApprovers.push({
+        user: user.manager,
+        step: 0,
+        status: 'Pending'
+      });
+      expense.currentApprovalStep = 0;
+    } else {
+      expense.currentApprovalStep = 1;
+    }
+
+    // Add workflow approvers
+    for (const approver of approvers) {
+      const stepNumber = approver.step + (expense.managerApprovalRequired ? 1 : 0);
+      expense.requiredApprovers.push({
+        user: approver.user,
+        step: stepNumber,
+        status: 'Pending'
+      });
+    }
+  } else if (expense.managerApprovalRequired && user.manager) {
+    // No approval flow, but manager approval required
+    expense.requiredApprovers = [{
+      user: user.manager,
+      step: 0,
+      status: 'Pending'
+    }];
+    expense.currentApprovalStep = 0;
+  }
+
+  return expense;
+}
+
+// @desc    Process receipt with OCR
+// @route   POST /api/expenses/ocr/process
+// @access  Private
+exports.processReceiptOCR = async (req, res) => {
+  upload(req, res, async (err) => {
+    if (err) {
+      return res.status(400).json({
+        success: false,
+        message: err.message
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please upload a receipt image'
+      });
+    }
+
+    try {
+      // Process receipt with OCR
+      const result = await ocrService.processReceipt(req.file.buffer);
+
+      // Get company default currency
+      const company = await Company.findById(req.user.company._id);
+      
+      // Convert amount to company currency if different
+      let convertedAmount = result.expenseData.amount;
+      let conversionRate = 1;
+      
+      if (result.expenseData.amount && result.expenseData.currency !== company.defaultCurrency) {
+        convertedAmount = await currencyService.convertCurrency(
+          result.expenseData.amount,
+          result.expenseData.currency,
+          company.defaultCurrency
+        );
+        conversionRate = await currencyService.getConversionRate(
+          result.expenseData.currency,
+          company.defaultCurrency
+        );
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Receipt processed successfully',
+        data: {
+          ...result.expenseData,
+          convertedAmount,
+          conversionRate,
+          companyCurrency: company.defaultCurrency,
+          extractedText: result.extractedText,
+          confidence: result.confidence
+        }
+      });
+
+    } catch (error) {
+      console.error('OCR processing error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to process receipt',
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  });
+};
 
 // @desc    Create new expense
 // @route   POST /api/expenses
@@ -12,16 +174,19 @@ exports.createExpense = async (req, res) => {
       currency,
       category,
       date,
+      merchantName,
       receiptUrl,
       receiptUrls,
-      notes
+      notes,
+      ocrData,
+      lineItems
     } = req.body;
 
     // Validation
-    if (!title || !amount || !category || !description) {
+    if (!amount || !category || !description) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide title, amount, category, and description'
+        message: 'Please provide amount, category, and description'
       });
     }
 
@@ -32,65 +197,69 @@ exports.createExpense = async (req, res) => {
       });
     }
 
-    // Get user's company default currency if not provided
-    let expenseCurrency = currency;
-    if (!expenseCurrency) {
-      const company = await Company.findById(req.user.company._id);
-      expenseCurrency = company.defaultCurrency;
+    // Get company
+    const company = await Company.findById(req.user.company._id);
+    const user = await User.findById(req.user.id).populate('manager');
+
+    // Get expense currency or use company default
+    const expenseCurrency = currency || company.defaultCurrency;
+
+    // Convert amount to company currency
+    let convertedAmount = amount;
+    let conversionRate = 1;
+
+    if (expenseCurrency !== company.defaultCurrency) {
+      convertedAmount = await currencyService.convertCurrency(
+        amount,
+        expenseCurrency,
+        company.defaultCurrency
+      );
+      conversionRate = await currencyService.getConversionRate(
+        expenseCurrency,
+        company.defaultCurrency
+      );
     }
 
     // Create expense
-    const expense = await Expense.create({
+    let expense = new Expense({
       submittedBy: req.user.id,
       company: req.user.company._id,
       title: title || `${category} Expense`,
       description,
       amount,
       currency: expenseCurrency,
+      convertedAmount,
+      conversionRate,
       category,
+      merchantName,
       date: date || Date.now(),
       status: 'Pending',
       receiptUrl,
       receiptUrls: receiptUrls || [],
       notes,
-      currentApprovalLevel: 0
+      ocrData,
+      lineItems: lineItems || [],
+      currentApprovalStep: 0
     });
 
-    // Find applicable approval flow
-    const approvalFlows = await ApprovalFlow.find({
-      company: req.user.company._id,
-      isActive: true
-    });
+    // Setup approval workflow
+    expense = await setupApprovalWorkflow(expense, user, company);
 
-    // Find matching flow based on category and amount
-    let matchingFlow = null;
-    for (const flow of approvalFlows) {
-      if (flow.matchesExpense(expense)) {
-        matchingFlow = flow;
-        break;
-      }
+    // Check auto-approve threshold
+    if (company.settings?.autoApproveThreshold && 
+        convertedAmount < company.settings.autoApproveThreshold) {
+      expense.status = 'Approved';
+      expense.notes = (expense.notes || '') + ' [Auto-approved due to amount threshold]';
     }
 
-    // If no specific flow found, use default flow
-    if (!matchingFlow) {
-      matchingFlow = await ApprovalFlow.findOne({
-        company: req.user.company._id,
-        isDefault: true,
-        isActive: true
-      });
-    }
-
-    // Assign approval flow to expense
-    if (matchingFlow) {
-      expense.approvalFlow = matchingFlow._id;
-      await expense.save();
-    }
+    await expense.save();
 
     // Populate expense data for response
     const populatedExpense = await Expense.findById(expense._id)
       .populate('submittedBy', 'firstName lastName email role')
       .populate('company', 'name defaultCurrency')
-      .populate('approvalFlow', 'name');
+      .populate('approvalFlow', 'name')
+      .populate('requiredApprovers.user', 'firstName lastName email role');
 
     res.status(201).json({
       success: true,
@@ -508,6 +677,319 @@ exports.getMyExpenses = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error while fetching your expenses',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Get expenses pending my approval
+// @route   GET /api/expenses/pending/approvals
+// @access  Private (Manager, Admin)
+exports.getPendingApprovals = async (req, res) => {
+  try {
+    // Find expenses where user is a required approver with pending status
+    const expenses = await Expense.find({
+      company: req.user.company._id,
+      status: { $in: ['Pending', 'In Review'] },
+      'requiredApprovers': {
+        $elemMatch: {
+          user: req.user.id,
+          status: 'Pending'
+        }
+      }
+    })
+      .populate('submittedBy', 'firstName lastName email role department')
+      .populate('company', 'name defaultCurrency')
+      .populate('approvalFlow', 'name')
+      .populate('requiredApprovers.user', 'firstName lastName email role')
+      .populate('approvalHistory.approver', 'firstName lastName email role')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: expenses.length,
+      data: expenses
+    });
+
+  } catch (error) {
+    console.error('Get pending approvals error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Approve or Reject expense
+// @route   POST /api/expenses/:id/approve
+// @route   POST /api/expenses/:id/reject
+// @access  Private (Manager, Admin)
+exports.approveExpense = async (req, res) => {
+  try {
+    const { comments } = req.body;
+    const action = req.path.includes('reject') ? 'Rejected' : 'Approved';
+
+    const expense = await Expense.findById(req.params.id)
+      .populate('submittedBy', 'firstName lastName email')
+      .populate('company', 'name defaultCurrency')
+      .populate('approvalFlow')
+      .populate('requiredApprovers.user', 'firstName lastName email role');
+
+    if (!expense) {
+      return res.status(404).json({
+        success: false,
+        message: 'Expense not found'
+      });
+    }
+
+    // Check if expense belongs to same company
+    if (expense.company._id.toString() !== req.user.company._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to approve/reject this expense'
+      });
+    }
+
+    // Check if expense is pending
+    if (!['Pending', 'In Review'].includes(expense.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot ${action.toLowerCase()} expense with status: ${expense.status}`
+      });
+    }
+
+    // Find if user is a required approver
+    const approverIndex = expense.requiredApprovers.findIndex(
+      ra => ra.user._id.toString() === req.user.id && ra.status === 'Pending'
+    );
+
+    if (approverIndex === -1) {
+      return res.status(403).json({
+        success: false,
+        message: 'You are not authorized to approve this expense or have already approved it'
+      });
+    }
+
+    const approver = expense.requiredApprovers[approverIndex];
+
+    // Check if it's the current approval step
+    if (expense.approvalFlow && expense.approvalFlow.rules?.requireSequential !== false) {
+      if (approver.step !== expense.currentApprovalStep) {
+        return res.status(400).json({
+          success: false,
+          message: 'This expense is waiting for approval from a previous step'
+        });
+      }
+    }
+
+    // Update approver status
+    expense.requiredApprovers[approverIndex].status = action;
+
+    // Add to approval history
+    expense.addApproval(req.user.id, action, comments, approver.step);
+
+    // Check for rejection
+    if (action === 'Rejected') {
+      expense.status = 'Rejected';
+      expense.rejectionReason = comments;
+      await expense.save();
+
+      return res.status(200).json({
+        success: true,
+        message: 'Expense rejected successfully',
+        data: expense
+      });
+    }
+
+    // Check for auto-approval (specific approver rule)
+    if (expense.approvalFlow && expense.approvalFlow.checkAutoApproval(req.user.id)) {
+      expense.status = 'Approved';
+      expense.requiredApprovers.forEach(ra => {
+        if (ra.status === 'Pending') ra.status = 'Approved';
+      });
+      await expense.save();
+
+      return res.status(200).json({
+        success: true,
+        message: 'Expense auto-approved successfully (Auto-approve user)',
+        data: expense
+      });
+    }
+
+    // Count approvals
+    const totalApprovers = expense.requiredApprovers.length;
+    const approvedCount = expense.requiredApprovers.filter(ra => ra.status === 'Approved').length;
+
+    // Check percentage rule
+    if (expense.approvalFlow && expense.approvalFlow.rules?.percentageRequired) {
+      const approvedPercentage = (approvedCount / totalApprovers) * 100;
+      const requiredPercentage = expense.approvalFlow.rules.percentageRequired;
+
+      if (approvedPercentage >= requiredPercentage) {
+        expense.status = 'Approved';
+        await expense.save();
+
+        return res.status(200).json({
+          success: true,
+          message: `Expense approved successfully (${approvedPercentage.toFixed(0)}% threshold met)`,
+          data: expense
+        });
+      }
+    }
+
+    // Check if all approvers in current step have approved
+    const currentStepApprovers = expense.requiredApprovers.filter(
+      ra => ra.step === expense.currentApprovalStep
+    );
+    const allCurrentStepApproved = currentStepApprovers.every(ra => ra.status === 'Approved');
+
+    if (allCurrentStepApproved) {
+      // Move to next step
+      const nextStepApprovers = expense.requiredApprovers.filter(
+        ra => ra.step > expense.currentApprovalStep
+      );
+
+      if (nextStepApprovers.length === 0) {
+        // No more steps, approve expense
+        expense.status = 'Approved';
+      } else {
+        // Move to next step
+        const nextStep = Math.min(...nextStepApprovers.map(ra => ra.step));
+        expense.currentApprovalStep = nextStep;
+        expense.status = 'In Review';
+      }
+    }
+
+    await expense.save();
+
+    const updatedExpense = await Expense.findById(expense._id)
+      .populate('submittedBy', 'firstName lastName email role')
+      .populate('company', 'name defaultCurrency')
+      .populate('approvalFlow', 'name')
+      .populate('requiredApprovers.user', 'firstName lastName email role')
+      .populate('approvalHistory.approver', 'firstName lastName email role');
+
+    res.status(200).json({
+      success: true,
+      message: `Expense ${action.toLowerCase()} successfully`,
+      data: updatedExpense
+    });
+
+  } catch (error) {
+    console.error('Approve/Reject expense error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// Alias for reject
+exports.rejectExpense = exports.approveExpense;
+
+// @desc    Get team expenses (for managers)
+// @route   GET /api/expenses/team/expenses
+// @access  Private (Manager)
+exports.getTeamExpenses = async (req, res) => {
+  try {
+    // Find users who report to this manager
+    const teamMembers = await User.find({
+      manager: req.user.id,
+      company: req.user.company._id
+    }).select('_id');
+
+    const teamMemberIds = teamMembers.map(u => u._id);
+
+    const query = {
+      submittedBy: { $in: teamMemberIds },
+      company: req.user.company._id
+    };
+
+    if (req.query.status) {
+      query.status = req.query.status;
+    }
+
+    const expenses = await Expense.find(query)
+      .populate('submittedBy', 'firstName lastName email role department')
+      .populate('company', 'name defaultCurrency')
+      .populate('approvalFlow', 'name')
+      .populate('approvalHistory.approver', 'firstName lastName email role')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: expenses.length,
+      data: expenses
+    });
+
+  } catch (error) {
+    console.error('Get team expenses error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Override/Force approve expense (Admin only)
+// @route   POST /api/expenses/:id/override-approve
+// @access  Private (Admin only)
+exports.overrideApprove = async (req, res) => {
+  try {
+    const { comments } = req.body;
+
+    const expense = await Expense.findById(req.params.id);
+
+    if (!expense) {
+      return res.status(404).json({
+        success: false,
+        message: 'Expense not found'
+      });
+    }
+
+    // Check company
+    if (expense.company.toString() !== req.user.company._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized'
+      });
+    }
+
+    expense.status = 'Approved';
+    expense.requiredApprovers.forEach(ra => {
+      if (ra.status === 'Pending') ra.status = 'Approved';
+    });
+    expense.addApproval(
+      req.user.id,
+      'Approved',
+      comments || 'Admin override approval',
+      -1
+    );
+    expense.notes = (expense.notes || '') + ' [Overridden by Admin]';
+
+    await expense.save();
+
+    const updatedExpense = await Expense.findById(expense._id)
+      .populate('submittedBy', 'firstName lastName email role')
+      .populate('company', 'name defaultCurrency')
+      .populate('approvalFlow', 'name')
+      .populate('requiredApprovers.user', 'firstName lastName email role')
+      .populate('approvalHistory.approver', 'firstName lastName email role');
+
+    res.status(200).json({
+      success: true,
+      message: 'Expense approved successfully (Admin override)',
+      data: updatedExpense
+    });
+
+  } catch (error) {
+    console.error('Override approve error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
       error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }

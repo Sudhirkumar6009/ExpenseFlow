@@ -22,8 +22,9 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/expense-m
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/expenses', require('./routes/expenses'));
-// app.use('/api/companies', require('./routes/companies'));
-// app.use('/api/approval-flows', require('./routes/approvalFlows'));
+app.use('/api/companies', require('./routes/companies'));
+app.use('/api/approval-flows', require('./routes/approvalFlows'));
+app.use('/api/currencies', require('./routes/currencies'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

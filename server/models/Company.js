@@ -12,6 +12,15 @@ const companySchema = new mongoose.Schema({
     required: [true, 'Default currency is required'],
     default: 'USD'
   },
+  country: {
+    type: String,
+    trim: true
+  },
+  countryCode: {
+    type: String,
+    trim: true,
+    uppercase: true
+  },
   address: {
     street: String,
     city: String,
@@ -28,6 +37,22 @@ const companySchema = new mongoose.Schema({
   isActive: {
     type: Boolean,
     default: true
+  },
+  settings: {
+    requireManagerApproval: {
+      type: Boolean,
+      default: true,
+      comment: 'If true, manager must approve before other approvers'
+    },
+    autoApproveThreshold: {
+      type: Number,
+      default: 0,
+      comment: 'Auto-approve expenses below this amount'
+    },
+    allowMultipleCurrencies: {
+      type: Boolean,
+      default: true
+    }
   }
 }, {
   timestamps: true
