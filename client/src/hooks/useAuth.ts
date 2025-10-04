@@ -18,8 +18,14 @@ export function useAuth() {
       if (response.success && response.data?.user) {
         setUser(response.data.user);
         setIsAuthenticated(true);
-        // Redirect to dashboard after successful login
-        window.location.href = '/dashboard';
+        
+        // Redirect based on user role
+        const userRole = response.data.user.role;
+        if (userRole === 'Admin') {
+          window.location.href = '/admin';
+        } else {
+          window.location.href = '/dashboard';
+        }
       }
       return response;
     } catch (err: any) {
@@ -45,8 +51,14 @@ export function useAuth() {
       if (response.success && response.data?.user) {
         setUser(response.data.user);
         setIsAuthenticated(true);
-        // Redirect to dashboard after successful signup
-        window.location.href = '/dashboard';
+        
+        // Redirect based on user role
+        const userRole = response.data.user.role;
+        if (userRole === 'Admin') {
+          window.location.href = '/admin';
+        } else {
+          window.location.href = '/dashboard';
+        }
       }
       return response;
     } catch (err: any) {
