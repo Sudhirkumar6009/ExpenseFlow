@@ -19,7 +19,6 @@ const userSchema = new mongoose.Schema({
   role: {
     type: String,
     enum: ['Admin', 'Manager', 'Employee'],
-    default: 'Employee',
     required: true
   },
   company: {
