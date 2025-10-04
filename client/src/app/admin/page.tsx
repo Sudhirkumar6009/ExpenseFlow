@@ -1,20 +1,18 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/admin/AdminLayout';
+import PanelLayout from '@/components/layout/PanelLayout';
 import Link from 'next/link';
 import {
   Users,
   GitBranch,
   Building2,
   Receipt,
-  TrendingUp,
   CheckCircle,
   XCircle,
   AlertCircle,
   ArrowRight,
   DollarSign,
-  Calendar,
 } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -29,15 +27,6 @@ interface DashboardStats {
   totalAmount: number;
   approvedAmount: number;
   totalApprovalFlows: number;
-}
-
-interface RecentActivity {
-  _id: string;
-  type: 'expense' | 'user' | 'approval';
-  title: string;
-  description: string;
-  timestamp: string;
-  status?: string;
 }
 
 const AdminDashboardPage = () => {
@@ -69,9 +58,9 @@ const AdminDashboardPage = () => {
         api.getApprovalFlows(''),
       ]);
 
-      const users = usersResponse.data || usersResponse;
-      const expenses = expensesResponse.data || expensesResponse;
-      const flows = flowsResponse.data || flowsResponse;
+      const users = usersResponse;
+      const expenses = expensesResponse;
+      const flows = flowsResponse;
 
       // Calculate stats
       const totalUsers = Array.isArray(users) ? users.length : 0;
@@ -193,21 +182,20 @@ const AdminDashboardPage = () => {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <PanelLayout role="Admin">
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
             <p className="mt-4 text-gray-300">Loading dashboard...</p>
           </div>
         </div>
-      </AdminLayout>
+      </PanelLayout>
     );
   }
 
   return (
-    <AdminLayout>
-      <div className="max-w-7xl mx-auto">
-        {/* Welcome Section */}
+    <PanelLayout role="Admin">
+      <div className="max-w-7xl mx-auto">{/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2">
             <span className="gradient-text-primary">Admin Dashboard</span>
@@ -427,7 +415,7 @@ const AdminDashboardPage = () => {
           )}
         </div>
       </div>
-    </AdminLayout>
+    </PanelLayout>
   );
 };
 

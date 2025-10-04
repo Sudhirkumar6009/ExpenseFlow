@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/admin/AdminLayout';
+import PanelLayout from '@/components/layout/PanelLayout';
 import { Building2, Save, Mail, Phone, MapPin, DollarSign } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -59,20 +59,19 @@ const CompanyManagementPage = () => {
       setLoading(true);
       // Get current user to get company ID
       const userData = await api.getCurrentUser();
-      const companyData = await api.getCompany(userData.data?.company || userData.company);
+      const companyData = await api.getCompany(userData.companyId) as unknown as Company;
       
-      const companyResult = companyData.data || companyData;
-      setCompany(companyResult);
+      setCompany(companyData);
       setFormData({
-        name: companyResult.name || '',
-        defaultCurrency: companyResult.defaultCurrency || 'USD',
-        contactEmail: companyResult.contactEmail || '',
-        contactPhone: companyResult.contactPhone || '',
-        street: companyResult.address?.street || '',
-        city: companyResult.address?.city || '',
-        state: companyResult.address?.state || '',
-        country: companyResult.address?.country || '',
-        zipCode: companyResult.address?.zipCode || '',
+        name: companyData.name || '',
+        defaultCurrency: companyData.defaultCurrency || 'USD',
+        contactEmail: companyData.contactEmail || '',
+        contactPhone: companyData.contactPhone || '',
+        street: companyData.address?.street || '',
+        city: companyData.address?.city || '',
+        state: companyData.address?.state || '',
+        country: companyData.address?.country || '',
+        zipCode: companyData.address?.zipCode || '',
       });
     } catch (error) {
       console.error('Error fetching company:', error);
@@ -115,19 +114,19 @@ const CompanyManagementPage = () => {
 
   if (loading) {
     return (
-      <AdminLayout>
+      <PanelLayout role="Admin">
         <div className="max-w-4xl mx-auto">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             <p className="mt-4 text-gray-600">Loading company information...</p>
           </div>
         </div>
-      </AdminLayout>
+      </PanelLayout>
     );
   }
 
   return (
-    <AdminLayout>
+    <PanelLayout role="Admin">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -399,7 +398,7 @@ const CompanyManagementPage = () => {
           </div>
         </form>
       </div>
-    </AdminLayout>
+    </PanelLayout>
   );
 };
 
