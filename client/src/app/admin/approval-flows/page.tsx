@@ -3,676 +3,556 @@
 import React, { useState, useEffect } from 'react';
 import PanelLayout from '@/components/layout/PanelLayout';
 import {
-  GitBranch,
+  Users,
   Plus,
   Edit2,
   Trash2,
   Search,
+  Filter,
+  UserPlus,
   X,
   Save,
-  ArrowRight,
-  Users,
-  DollarSign,
-  FileText,
-  AlertCircle,
 } from 'lucide-react';
 import api from '@/lib/api';
 
-interface User {
+interface UserDetails {
   _id: string;
+  email: string;
   firstName?: string;
   lastName?: string;
-  email: string;
-  role: string;
-}
-
-interface Approver {
-  user: string;
-  step: number;
-}
-
-interface ApprovalFlow {
-  _id: string;
-  name: string;
-  description?: string;
-  company: string;
-  approvers: Approver[];
-  isDefault: boolean;
+  role: 'Admin' | 'Manager' | 'Employee';
+  department?: string;
+  employeeId?: string;
+  phone?: string;
+  manager?: UserDetails;
+  company: any;
   isActive: boolean;
-  applicableCategories: string[];
-  minAmount?: number;
-  maxAmount?: number;
-  rules: {
-    percentageRequired?: number;
-    requireSequential?: boolean;
-  };
   createdAt: string;
 }
 
-const categories = [
-  'All',
-  'Travel',
-  'Food',
-  'Office Supplies',
-  'Equipment',
-  'Software',
-  'Marketing',
-  'Utilities',
-  'Other',
-];
-
-const ApprovalFlowManagementPage = () => {
-  const [flows, setFlows] = useState<ApprovalFlow[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+const UserManagementPage = () => {
+  const [users, setUsers] = useState<UserDetails[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<UserDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState<string>('All');
   const [showModal, setShowModal] = useState(false);
-  const [editingFlow, setEditingFlow] = useState<ApprovalFlow | null>(null);
+  const [editingUser, setEditingUser] = useState<UserDetails | null>(null);
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    isDefault: false,
-    isActive: true,
-    applicableCategories: ['All'] as string[],
-    minAmount: '',
-    maxAmount: '',
-    requireSequential: true,
-    percentageRequired: 100,
+    email: '',
+    password: '',
+    firstName: '',
+    lastName: '',
+    role: 'Employee' as 'Admin' | 'Manager' | 'Employee',
+    department: '',
+    employeeId: '',
+    phone: '',
+    manager: '',
   });
-  const [approvers, setApprovers] = useState<{ user: string; step: number }[]>([
-    { user: '', step: 1 },
-  ]);
 
   useEffect(() => {
-    fetchData();
+    fetchUsers();
   }, []);
 
-  const fetchData = async () => {
+  useEffect(() => {
+    filterUsers();
+  }, [users, searchTerm, roleFilter]);
+
+  const fetchUsers = async () => {
     try {
       setLoading(true);
-      const [flowsResponse, usersResponse] = await Promise.all([
-        api.getApprovalFlows(''),
-        api.getUsers(''),
-      ]);
-      setFlows(flowsResponse.data || flowsResponse);
-      setUsers(usersResponse.data || usersResponse);
+      const response = await api.getUsers('') as any;
+      // Server returns {success, data, count}, extract the data array
+      const usersData = response?.data || response || [];
+      setUsers(usersData as UserDetails[]);
     } catch (error) {
-      console.error('Error fetching data:', error);
-      alert('Failed to fetch data');
+      console.error('Error fetching users:', error);
+      alert('Failed to fetch users');
+      setUsers([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCreateFlow = () => {
-    setEditingFlow(null);
-    setFormData({
-      name: '',
-      description: '',
-      isDefault: false,
-      isActive: true,
-      applicableCategories: ['All'],
-      minAmount: '',
-      maxAmount: '',
-      requireSequential: true,
-      percentageRequired: 100,
-    });
-    setApprovers([{ user: '', step: 1 }]);
-    setShowModal(true);
-  };
+  const filterUsers = () => {
+    let filtered = users;
 
-  const handleEditFlow = (flow: ApprovalFlow) => {
-    setEditingFlow(flow);
-    setFormData({
-      name: flow.name,
-      description: flow.description || '',
-      isDefault: flow.isDefault,
-      isActive: flow.isActive,
-      applicableCategories: flow.applicableCategories || ['All'],
-      minAmount: flow.minAmount?.toString() || '',
-      maxAmount: flow.maxAmount?.toString() || '',
-      requireSequential: flow.rules?.requireSequential ?? true,
-      percentageRequired: flow.rules?.percentageRequired ?? 100,
-    });
-    setApprovers(
-      flow.approvers.length > 0
-        ? flow.approvers
-        : [{ user: '', step: 1 }]
-    );
-    setShowModal(true);
-  };
-
-  const handleAddApprover = () => {
-    const nextStep = approvers.length + 1;
-    setApprovers([...approvers, { user: '', step: nextStep }]);
-  };
-
-  const handleRemoveApprover = (index: number) => {
-    if (approvers.length > 1) {
-      const newApprovers = approvers.filter((_, i) => i !== index);
-      // Re-sequence steps
-      newApprovers.forEach((approver, i) => {
-        approver.step = i + 1;
-      });
-      setApprovers(newApprovers);
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (user) =>
+          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.employeeId?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }
+
+    if (roleFilter !== 'All') {
+      filtered = filtered.filter((user) => user.role === roleFilter);
+    }
+
+    setFilteredUsers(filtered);
   };
 
-  const handleApproverChange = (index: number, userId: string) => {
-    const newApprovers = [...approvers];
-    newApprovers[index].user = userId;
-    setApprovers(newApprovers);
+  const handleCreateUser = () => {
+    setEditingUser(null);
+    setFormData({
+      email: '',
+      password: '',
+      firstName: '',
+      lastName: '',
+      role: 'Employee',
+      department: '',
+      employeeId: '',
+      phone: '',
+      manager: '',
+    });
+    setShowModal(true);
+  };
+
+  const handleEditUser = (user: UserDetails) => {
+    setEditingUser(user);
+    setFormData({
+      email: user.email,
+      password: '',
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
+      role: user.role,
+      department: user.department || '',
+      employeeId: user.employeeId || '',
+      phone: user.phone || '',
+      manager: user.manager?._id || '',
+    });
+    setShowModal(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Validate approvers
-    const validApprovers = approvers.filter((a) => a.user);
-    if (validApprovers.length === 0) {
-      alert('Please add at least one approver');
-      return;
-    }
-
-    const flowData = {
-      name: formData.name,
-      description: formData.description,
-      isDefault: formData.isDefault,
-      isActive: formData.isActive,
-      applicableCategories: formData.applicableCategories,
-      minAmount: formData.minAmount ? parseFloat(formData.minAmount) : undefined,
-      maxAmount: formData.maxAmount ? parseFloat(formData.maxAmount) : undefined,
-      approvers: validApprovers,
-      rules: {
-        requireSequential: formData.requireSequential,
-        percentageRequired: formData.percentageRequired,
-      },
-    };
-
     try {
-      if (editingFlow) {
-        await api.updateApprovalFlow(editingFlow._id, flowData);
-        alert('Approval flow updated successfully');
+      if (editingUser) {
+        // Update existing user
+        await api.updateUser(editingUser._id, formData);
+        alert('User updated successfully');
       } else {
-        await api.createApprovalFlow(flowData);
-        alert('Approval flow created successfully');
+        // Create new user
+        await api.createUser(formData);
+        alert('User created successfully');
       }
       setShowModal(false);
-      fetchData();
+      fetchUsers();
     } catch (error: any) {
-      console.error('Error saving approval flow:', error);
-      alert(error.response?.data?.message || 'Failed to save approval flow');
+      console.error('Error saving user:', error);
+      alert(error.response?.data?.message || 'Failed to save user');
     }
   };
 
-  const handleDeleteFlow = async (flowId: string) => {
-    if (!confirm('Are you sure you want to delete this approval flow?')) return;
+  const handleDeleteUser = async (userId: string) => {
+    if (!confirm('Are you sure you want to delete this user?')) return;
 
     try {
-      await api.deleteApprovalFlow(flowId);
-      alert('Approval flow deleted successfully');
-      fetchData();
+      await api.deleteUser(userId);
+      alert('User deleted successfully');
+      fetchUsers();
     } catch (error: any) {
-      console.error('Error deleting flow:', error);
-      alert(error.response?.data?.message || 'Failed to delete approval flow');
+      console.error('Error deleting user:', error);
+      alert(error.response?.data?.message || 'Failed to delete user');
     }
   };
 
-  const getUserName = (userId: string) => {
-    const user = users.find((u) => u._id === userId);
-    return user ? `${user.firstName} ${user.lastName} (${user.role})` : 'Unknown';
+  const getManagers = () => {
+    return users.filter((user) => user.role === 'Manager' || user.role === 'Admin');
   };
-
-  const filteredFlows = flows.filter((flow) =>
-    flow.name.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   return (
     <PanelLayout role="Admin">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2">
-            <span className="gradient-text-primary">Approval Management Flows</span>
+                    <h1 className="text-4xl font-bold mb-2">
+            <span className="gradient-text-primary">User Management</span>
           </h1>
           <p className="text-gray-600">
-            Configure sequential approval workflows for expense processing
+            Create and manage employees, managers, and assign roles
           </p>
         </div>
 
         {/* Actions Bar */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
             {/* Search */}
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 h-5 w-5" />
               <input
                 type="text"
-                placeholder="Search approval flows..."
+                placeholder="Search by name, email, or employee ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
-            <button
-              onClick={handleCreateFlow}
-              className="flex items-center space-x-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <Plus className="h-5 w-5" />
-              <span>Create Approval Flow</span>
-            </button>
+            {/* Filter and Create */}
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Filter className="h-5 w-5 text-gray-400" />
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="bg-gray-900/50 border border-gray-600 text-white rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="All">All Roles</option>
+                  <option value="Admin">Admin</option>
+                  <option value="Manager">Manager</option>
+                  <option value="Employee">Employee</option>
+                </select>
+              </div>
+
+              <button
+                onClick={handleCreateUser}
+                className="flex items-center space-x-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                <Plus className="h-5 w-5" />
+                <span>Create User</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Approval Flows List */}
-        <div className="space-y-4">
+        {/* Users Table */}
+        <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 overflow-hidden">
           {loading ? (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+            <div className="p-12 text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-              <p className="mt-4 text-gray-600">Loading approval flows...</p>
+              <p className="mt-4 text-gray-400">Loading users...</p>
             </div>
-          ) : filteredFlows.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-              <GitBranch className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-600">No approval flows found</p>
-              <button
-                onClick={handleCreateFlow}
-                className="mt-4 text-blue-600 hover:text-blue-700 font-medium"
-              >
-                Create your first approval flow
-              </button>
+          ) : filteredUsers.length === 0 ? (
+            <div className="p-12 text-center">
+              <Users className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+              <p className="text-gray-400">No users found</p>
             </div>
           ) : (
-            filteredFlows.map((flow) => (
-              <div
-                key={flow._id}
-                className="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-3 mb-2">
-                      <h3 className="text-xl font-semibold text-gray-900">
-                        {flow.name}
-                      </h3>
-                      {flow.isDefault && (
-                        <span className="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
-                          Default
-                        </span>
-                      )}
-                      <span
-                        className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                          flow.isActive
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-gray-100 text-gray-800'
-                        }`}
-                      >
-                        {flow.isActive ? 'Active' : 'Inactive'}
-                      </span>
-                    </div>
-                    {flow.description && (
-                      <p className="text-gray-600 mb-3">{flow.description}</p>
-                    )}
-
-                    {/* Flow Details */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                      <div className="flex items-center space-x-2">
-                        <FileText className="h-4 w-4 text-gray-400" />
-                        <span className="text-gray-600">
-                          Categories:{' '}
-                          <span className="font-medium text-gray-900">
-                            {flow.applicableCategories?.join(', ') || 'All'}
-                          </span>
-                        </span>
-                      </div>
-                      {(flow.minAmount || flow.maxAmount) && (
-                        <div className="flex items-center space-x-2">
-                          <DollarSign className="h-4 w-4 text-gray-400" />
-                          <span className="text-gray-600">
-                            Amount:{' '}
-                            <span className="font-medium text-gray-900">
-                              {flow.minAmount && `$${flow.minAmount}`}
-                              {flow.minAmount && flow.maxAmount && ' - '}
-                              {flow.maxAmount && `$${flow.maxAmount}`}
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-900/50 border-b border-gray-700">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      User
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Role
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Department
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Manager
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-gray-800/30 divide-y divide-gray-700">
+                  {filteredUsers.map((user) => (
+                    <tr key={user._id} className="hover:bg-gray-700/30 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center">
+                          <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <span className="text-blue-600 font-semibold">
+                              {user.firstName?.[0] || user.email[0].toUpperCase()}
                             </span>
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex items-center space-x-2">
-                        <Users className="h-4 w-4 text-gray-400" />
-                        <span className="text-gray-600">
-                          Approvers:{' '}
-                          <span className="font-medium text-gray-900">
-                            {flow.approvers.length}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center space-x-2 ml-4">
-                    <button
-                      onClick={() => handleEditFlow(flow)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                    >
-                      <Edit2 className="h-5 w-5" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteFlow(flow._id)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Approval Steps */}
-                {flow.approvers.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <p className="text-sm font-medium text-gray-700 mb-3">
-                      Approval Steps:
-                    </p>
-                    <div className="flex items-center space-x-2 overflow-x-auto pb-2">
-                      {flow.approvers
-                        .sort((a, b) => a.step - b.step)
-                        .map((approver, index) => (
-                          <React.Fragment key={index}>
-                            <div className="flex-shrink-0 bg-blue-50 border border-blue-200 rounded-lg px-4 py-2">
-                              <p className="text-xs text-blue-600 font-semibold mb-1">
-                                Step {approver.step}
-                              </p>
-                              <p className="text-sm text-gray-900">
-                                {getUserName(approver.user)}
-                              </p>
+                          </div>
+                          <div className="ml-4">
+                            <div className="text-sm font-medium text-white">
+                              {user.firstName} {user.lastName}
                             </div>
-                            {index < flow.approvers.length - 1 && (
-                              <ArrowRight className="h-5 w-5 text-gray-400 flex-shrink-0" />
+                            <div className="text-sm text-gray-400">{user.email}</div>
+                            {user.employeeId && (
+                              <div className="text-xs text-gray-500">
+                                ID: {user.employeeId}
+                              </div>
                             )}
-                          </React.Fragment>
-                        ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span
+                          className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            user.role === 'Admin'
+                              ? 'bg-purple-100 text-purple-800'
+                              : user.role === 'Manager'
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-green-100 text-green-800'
+                          }`}
+                        >
+                          {user.role}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {user.department || '-'}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {user.manager
+                          ? `${user.manager.firstName} ${user.manager.lastName}`
+                          : '-'}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span
+                          className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            user.isActive
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-red-100 text-red-800'
+                          }`}
+                        >
+                          {user.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button
+                          onClick={() => handleEditUser(user)}
+                          className="text-blue-600 hover:text-blue-900 mr-4"
+                        >
+                          <Edit2 className="h-5 w-5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteUser(user._id)}
+                          className="text-red-600 hover:text-red-900"
+                        >
+                          <Trash2 className="h-5 w-5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
+        </div>
+
+        {/* User Statistics */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+          <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-400">Total Users</p>
+                <p className="text-3xl font-bold text-white mt-1">{users?.length || 0}</p>
+              </div>
+              <Users className="h-12 w-12 text-blue-500 opacity-30" />
+            </div>
+          </div>
+          <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-400">Managers</p>
+                <p className="text-3xl font-bold text-white mt-1">
+                  {users?.filter((u) => u?.role === 'Manager')?.length || 0}
+                </p>
+              </div>
+              <UserPlus className="h-12 w-12 text-green-500 opacity-30" />
+            </div>
+          </div>
+          <div className="bg-gray-800/50 rounded-lg shadow-sm border border-gray-700 p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-400">Employees</p>
+                <p className="text-3xl font-bold text-white mt-1">
+                  {users?.filter((u) => u?.role === 'Employee')?.length || 0}
+                </p>
+              </div>
+              <Users className="h-12 w-12 text-purple-500 opacity-30" />
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Create/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full my-8">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h2 className="text-2xl font-bold text-gray-900">
-                {editingFlow ? 'Edit Approval Flow' : 'Create Approval Flow'}
+        <div className="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center p-4">
+          <div className="bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-gray-700">
+            <div className="flex items-center justify-between p-6 border-b border-gray-700">
+              <h2 className="text-2xl font-bold text-white">
+                {editingUser ? 'Edit User' : 'Create New User'}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 hover:text-white transition-colors"
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
-              {/* Basic Information */}
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Basic Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Flow Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="e.g., Standard Approval Flow"
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Description
-                    </label>
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) =>
-                        setFormData({ ...formData, description: e.target.value })
-                      }
-                      rows={3}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="Describe when this approval flow should be used"
-                    />
-                  </div>
-
-                  <div className="flex items-center space-x-6">
-                    <label className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.isDefault}
-                        onChange={(e) =>
-                          setFormData({ ...formData, isDefault: e.target.checked })
-                        }
-                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
-                      <span className="text-sm text-gray-700">Set as Default</span>
-                    </label>
-
-                    <label className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.isActive}
-                        onChange={(e) =>
-                          setFormData({ ...formData, isActive: e.target.checked })
-                        }
-                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
-                      <span className="text-sm text-gray-700">Active</span>
-                    </label>
-                  </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Email */}
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="john.doe@company.com"
+                  />
                 </div>
-              </div>
 
-              {/* Applicable Conditions */}
-              <div className="space-y-4 pt-6 border-t border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Applicable Conditions
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Password */}
+                {!editingUser && (
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Categories
-                    </label>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                      {categories.map((category) => (
-                        <label key={category} className="flex items-center space-x-2">
-                          <input
-                            type="checkbox"
-                            checked={formData.applicableCategories.includes(category)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setFormData({
-                                  ...formData,
-                                  applicableCategories: [
-                                    ...formData.applicableCategories,
-                                    category,
-                                  ],
-                                });
-                              } else {
-                                setFormData({
-                                  ...formData,
-                                  applicableCategories:
-                                    formData.applicableCategories.filter(
-                                      (c) => c !== category
-                                    ),
-                                });
-                              }
-                            }}
-                            className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                          />
-                          <span className="text-sm text-gray-700">{category}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Minimum Amount ($)
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Password *
                     </label>
                     <input
-                      type="number"
-                      step="0.01"
-                      value={formData.minAmount}
+                      type="password"
+                      required={!editingUser}
+                      value={formData.password}
                       onChange={(e) =>
-                        setFormData({ ...formData, minAmount: e.target.value })
+                        setFormData({ ...formData, password: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="0.00"
+                      className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Minimum 6 characters"
+                      minLength={6}
                     />
                   </div>
+                )}
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Maximum Amount ($)
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={formData.maxAmount}
-                      onChange={(e) =>
-                        setFormData({ ...formData, maxAmount: e.target.value })
-                      }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="No limit"
-                    />
-                  </div>
+                {/* First Name */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.firstName}
+                    onChange={(e) =>
+                      setFormData({ ...formData, firstName: e.target.value })
+                    }
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="John"
+                  />
                 </div>
-              </div>
 
-              {/* Approval Steps */}
-              <div className="space-y-4 pt-6 border-t border-gray-200">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-gray-900">
-                    Approval Steps (Sequential)
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={handleAddApprover}
-                    className="flex items-center space-x-2 text-blue-600 hover:text-blue-700 font-medium"
+                {/* Last Name */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.lastName}
+                    onChange={(e) =>
+                      setFormData({ ...formData, lastName: e.target.value })
+                    }
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Doe"
+                  />
+                </div>
+
+                {/* Role */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Role *
+                  </label>
+                  <select
+                    required
+                    value={formData.role}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        role: e.target.value as 'Admin' | 'Manager' | 'Employee',
+                      })
+                    }
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <Plus className="h-5 w-5" />
-                    <span>Add Step</span>
-                  </button>
+                    <option value="Employee">Employee</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Admin">Admin</option>
+                  </select>
                 </div>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start space-x-2">
-                  <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-blue-800">
-                    Define the sequence of approvers. Each step must be approved before
-                    moving to the next step. Example: Step 1 → Manager, Step 2 →
-                    Finance, Step 3 → Director
-                  </p>
+                {/* Department */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Department
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.department}
+                    onChange={(e) =>
+                      setFormData({ ...formData, department: e.target.value })
+                    }
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Engineering, Finance, etc."
+                  />
                 </div>
 
-                <div className="space-y-3">
-                  {approvers.map((approver, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center space-x-3 bg-gray-50 p-4 rounded-lg"
-                    >
-                      <div className="flex items-center justify-center h-10 w-10 rounded-full bg-blue-600 text-white font-semibold flex-shrink-0">
-                        {index + 1}
-                      </div>
-                      <div className="flex-1">
-                        <select
-                          required
-                          value={approver.user}
-                          onChange={(e) => handleApproverChange(index, e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        >
-                          <option value="">Select Approver</option>
-                          {users
-                            .filter(
-                              (u) => u.role === 'Manager' || u.role === 'Admin'
-                            )
-                            .map((user) => (
-                              <option key={user._id} value={user._id}>
-                                {user.firstName} {user.lastName} ({user.role})
-                              </option>
-                            ))}
-                        </select>
-                      </div>
-                      {approvers.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveApprover(index)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0"
-                        >
-                          <Trash2 className="h-5 w-5" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                {/* Employee ID */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Employee ID
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.employeeId}
+                    onChange={(e) =>
+                      setFormData({ ...formData, employeeId: e.target.value })
+                    }
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="EMP001"
+                  />
                 </div>
-              </div>
 
-              {/* Approval Rules */}
-              <div className="space-y-4 pt-6 border-t border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-900">Approval Rules</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Percentage Required (%)
+                {/* Phone */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Phone
+                  </label>
+                  <input
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="+1 (555) 123-4567"
+                  />
+                </div>
+
+                {/* Manager */}
+                {formData.role === 'Employee' && (
+                  <div className="md:col-span-2">
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Assign Manager
                     </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      value={formData.percentageRequired}
+                    <select
+                      value={formData.manager}
                       onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          percentageRequired: parseInt(e.target.value) || 100,
-                        })
+                        setFormData({ ...formData, manager: e.target.value })
                       }
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
+                      className="w-full px-4 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      <option value="">No Manager</option>
+                      {getManagers()
+                        .filter((m) => m._id !== editingUser?._id)
+                        .map((manager) => (
+                          <option key={manager._id} value={manager._id}>
+                            {manager.firstName} {manager.lastName} ({manager.role})
+                          </option>
+                        ))}
+                    </select>
                   </div>
-
-                  <div className="flex items-center">
-                    <label className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.requireSequential}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            requireSequential: e.target.checked,
-                          })
-                        }
-                        className="h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
-                      />
-                      <span className="text-sm text-gray-700">
-                        Require Sequential Approval
-                      </span>
-                    </label>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* Form Actions */}
-              <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-200">
+              <div className="flex items-center justify-end space-x-4 pt-6 border-t border-gray-700">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-6 py-2 bg-gray-900/50 border border-gray-600 text-white placeholder-gray-400 rounded-lg text-gray-300 hover:bg-gray-700 border-gray-600 transition-colors"
                 >
                   Cancel
                 </button>
@@ -681,7 +561,7 @@ const ApprovalFlowManagementPage = () => {
                   className="flex items-center space-x-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   <Save className="h-5 w-5" />
-                  <span>{editingFlow ? 'Update Flow' : 'Create Flow'}</span>
+                  <span>{editingUser ? 'Update User' : 'Create User'}</span>
                 </button>
               </div>
             </form>
@@ -692,4 +572,4 @@ const ApprovalFlowManagementPage = () => {
   );
 };
 
-export default ApprovalFlowManagementPage;
+export default UserManagementPage;
