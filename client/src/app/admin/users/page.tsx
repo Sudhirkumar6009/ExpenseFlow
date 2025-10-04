@@ -61,11 +61,14 @@ const UserManagementPage = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const usersData = await api.getUsers('') as any;
+      const response = await api.getUsers('') as any;
+      // Server returns {success, data, count}, extract the data array
+      const usersData = response?.data || response || [];
       setUsers(usersData as UserDetails[]);
     } catch (error) {
       console.error('Error fetching users:', error);
       alert('Failed to fetch users');
+      setUsers([]);
     } finally {
       setLoading(false);
     }
@@ -335,7 +338,7 @@ const UserManagementPage = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Users</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{users.length}</p>
+                <p className="text-3xl font-bold text-gray-900 mt-1">{users?.length || 0}</p>
               </div>
               <Users className="h-12 w-12 text-blue-600 opacity-20" />
             </div>
@@ -345,7 +348,7 @@ const UserManagementPage = () => {
               <div>
                 <p className="text-sm text-gray-600">Managers</p>
                 <p className="text-3xl font-bold text-gray-900 mt-1">
-                  {users.filter((u) => u.role === 'Manager').length}
+                  {users?.filter((u) => u?.role === 'Manager')?.length || 0}
                 </p>
               </div>
               <UserPlus className="h-12 w-12 text-green-600 opacity-20" />
@@ -356,7 +359,7 @@ const UserManagementPage = () => {
               <div>
                 <p className="text-sm text-gray-600">Employees</p>
                 <p className="text-3xl font-bold text-gray-900 mt-1">
-                  {users.filter((u) => u.role === 'Employee').length}
+                  {users?.filter((u) => u?.role === 'Employee')?.length || 0}
                 </p>
               </div>
               <Users className="h-12 w-12 text-purple-600 opacity-20" />
