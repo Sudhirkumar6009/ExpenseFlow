@@ -9,10 +9,7 @@ import { useScrollDirection } from "@/hooks/useScrollAnimation";
 const mainNavigation = [
   { label: "Home", href: "/" },
   { label: "Features", href: "/features" },
-  { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
-  { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export default function Header() {
@@ -51,39 +48,60 @@ export default function Header() {
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo */}
-            <Link href="/" className="flex items-center space-x-2 group">
-              <div className="w-10 h-10 rounded-lg gradient-bg-primary flex items-center justify-center transform group-hover:scale-110 transition-all duration-300">
-                <span className="text-white font-bold text-xl">E</span>
+            <Link href="/" className="flex items-center space-x-3 group relative z-10">
+              <div className="relative">
+                <div className="absolute inset-0 gradient-bg-primary rounded-xl blur opacity-50 group-hover:opacity-75 transition-opacity duration-300"></div>
+                <div className="relative w-12 h-12 rounded-xl gradient-bg-primary flex items-center justify-center transform group-hover:scale-110 transition-all duration-300 shadow-lg">
+                  <span className="text-white font-bold text-2xl">E</span>
+                </div>
               </div>
-              <span className="text-xl md:text-2xl font-bold gradient-text">
-                ExpenseFlow
-              </span>
+              <div className="flex flex-col">
+                <span className="text-2xl md:text-3xl font-bold gradient-text tracking-tight">
+                  ExpenseFlow
+                </span>
+                <span className="text-xs text-gray-400 font-medium tracking-wider">
+                  Expense Management
+                </span>
+              </div>
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center space-x-1">
-              {mainNavigation.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300 text-sm font-medium relative group"
-                >
-                  {item.label}
-                  <span className="absolute bottom-0 left-0 w-0 h-0.5 gradient-bg-primary group-hover:w-full transition-all duration-300"></span>
-                </Link>
-              ))}
-            </div>
+            {/* Right Section - Navigation + Actions */}
+            <div className="flex items-center space-x-2 lg:space-x-6">
+              {/* Desktop Navigation */}
+              <div className="hidden lg:flex items-center space-x-2">
+                {mainNavigation.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className="px-5 py-2.5 text-gray-300 hover:text-white rounded-xl hover:bg-gradient-to-r hover:from-gray-800/50 hover:to-gray-700/50 transition-all duration-300 text-sm font-semibold relative group"
+                  >
+                    <span className="relative z-10">{item.label}</span>
+                    <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-red-600/0 to-orange-600/0 group-hover:from-red-600/10 group-hover:to-orange-600/10 transition-all duration-300"></span>
+                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 gradient-bg-primary group-hover:w-3/4 transition-all duration-300 rounded-full"></span>
+                  </Link>
+                ))}
+              </div>
 
-            {/* Right Section */}
-            <div className="flex items-center space-x-4">
-              {/* Search Button */}
-              <button
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
-                aria-label="Search"
-              >
-                <HiSearch className="w-5 h-5" />
-              </button>
+              {/* Action Buttons */}
+              <div className="flex items-center space-x-3">
+                {/* User Profile/Login */}
+                <Link
+                  href="/auth/login"
+                  className="hidden md:flex items-center space-x-2 px-4 py-2.5 text-gray-300 hover:text-white rounded-xl border border-gray-700/50 hover:border-gray-600 hover:bg-gray-800/30 transition-all duration-300 group"
+                  aria-label="User profile"
+                >
+                  <HiUser className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
+                  <span className="text-sm font-semibold hidden xl:block">Login</span>
+                </Link>
+
+                {/* Dashboard Button - Desktop */}
+                <Link
+                  href="/dashboard"
+                  className="hidden md:flex items-center space-x-2 px-6 py-2.5 gradient-bg-primary text-white font-bold rounded-xl hover:shadow-xl hover:shadow-red-500/20 hover:scale-105 transition-all duration-300 relative overflow-hidden group"
+                >
+                  <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                  <span className="relative z-10 text-sm">Dashboard</span>
+                </Link>
 
               {/* Theme Toggle */}
               <button
@@ -171,11 +189,17 @@ export default function Header() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "tween", duration: 0.3 }}
-              className="fixed top-0 right-0 bottom-0 w-full sm:w-80 glass-dark z-50 lg:hidden overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 w-full sm:w-80 glass-dark border-l border-gray-700/50 z-50 lg:hidden overflow-y-auto"
             >
               <div className="p-6">
                 {/* Close Button */}
-                <div className="flex justify-end mb-8">
+                <div className="flex justify-between items-center mb-8">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-8 h-8 rounded-lg gradient-bg-primary flex items-center justify-center">
+                      <span className="text-white font-bold text-lg">E</span>
+                    </div>
+                    <span className="text-lg font-bold gradient-text">Menu</span>
+                  </div>
                   <button
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
@@ -196,9 +220,10 @@ export default function Header() {
                       <Link
                         href={item.href}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="block px-4 py-3 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300 font-medium"
+                        className="flex items-center justify-between px-4 py-3.5 text-gray-300 hover:text-white rounded-xl hover:bg-gradient-to-r hover:from-gray-800/50 hover:to-gray-700/50 transition-all duration-300 font-semibold group"
                       >
-                        {item.label}
+                        <span>{item.label}</span>
+                        <span className="text-gray-500 group-hover:text-red-500 group-hover:translate-x-1 transition-all duration-300">→</span>
                       </Link>
                     </motion.div>
                   ))}
@@ -207,12 +232,13 @@ export default function Header() {
                   <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.6 }}
+                    transition={{ delay: 0.4 }}
+                    className="pt-4"
                   >
                     <Link
                       href="/auth/signup"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="block px-4 py-3 gradient-bg-primary text-white text-center rounded-lg font-semibold mt-4"
+                      className="flex items-center justify-center space-x-2 px-4 py-3.5 gradient-bg-primary text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:shadow-red-500/20 hover:scale-105 transition-all duration-300 relative overflow-hidden group"
                     >
                       Get Started
                     </Link>
@@ -222,14 +248,15 @@ export default function Header() {
                   <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.7 }}
+                    transition={{ delay: 0.5 }}
                   >
                     <Link
                       href="/auth/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="block px-4 py-3 text-gray-300 hover:text-white text-center border border-gray-700 rounded-lg transition-all duration-300 font-medium mt-2"
+                      className="flex items-center justify-center space-x-2 px-4 py-3.5 text-gray-300 hover:text-white border border-gray-700/50 hover:border-gray-600 rounded-xl hover:bg-gray-800/30 transition-all duration-300 font-semibold"
                     >
-                      Login
+                      <HiUser className="w-5 h-5" />
+                      <span>Login</span>
                     </Link>
                   </motion.div>
                 </nav>
