@@ -27,7 +27,8 @@ const MyExpensesPage = () => {
       const userData = await api.getCurrentUser();
       setUser(userData);
 
-      const data = await api.getExpenses({ employeeId: userData.id });
+      // Use submittedBy filter to match server API
+      const data = await api.getExpenses({ submittedBy: userData.id });
       setExpenses(data);
     } catch (error) {
       console.error('Error fetching expenses:', error);
