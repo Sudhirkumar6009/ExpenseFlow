@@ -6,7 +6,7 @@ A comprehensive expense management system built with Node.js, Express, MongoDB, 
 
 ---
 
-## 🌟 Key Features
+## 🌟 Key Feature
 
 ### ✅ **Authentication & User Management**
 - Auto-create company on first signup
