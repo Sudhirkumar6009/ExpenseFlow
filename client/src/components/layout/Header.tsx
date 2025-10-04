@@ -101,18 +101,17 @@ export default function Header() {
               {/* User Profile/Login */}
               <Link
                 href="/auth/login"
-                className="hidden md:flex p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
-                aria-label="User profile"
+                className="hidden md:flex items-center px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
               >
-                <HiUser className="w-5 h-5" />
+                Login
               </Link>
 
-              {/* Dashboard Button - Desktop */}
+              {/* Get Started / Sign Up Button - Desktop */}
               <Link
-                href="/dashboard"
+                href="/auth/signup"
                 className="hidden md:block px-6 py-2 gradient-bg-primary text-white font-semibold rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-300"
               >
-                Dashboard
+                Get Started
               </Link>
 
               {/* Mobile Menu Button */}
@@ -204,18 +203,18 @@ export default function Header() {
                     </motion.div>
                   ))}
 
-                  {/* Dashboard Link - Mobile */}
+                  {/* Get Started Link - Mobile */}
                   <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.6 }}
                   >
                     <Link
-                      href="/dashboard"
+                      href="/auth/signup"
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="block px-4 py-3 gradient-bg-primary text-white text-center rounded-lg font-semibold mt-4"
                     >
-                      Dashboard
+                      Get Started
                     </Link>
                   </motion.div>
 
