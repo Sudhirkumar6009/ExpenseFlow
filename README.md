@@ -1,352 +1,3 @@
- # StackIt – A Minimal Q&A Forum Platform
-
-A lightweight, collaborative, and user-friendly Q&A Forum Platform built for structured knowledge sharing. Powered by React, Express.js, MongoDB, and enriched with a Rich Text Editor using TipTap.
-
----
-## Overview
-**StackIt** is a minimalistic question-and-answer platform designed to foster community learning. Whether you're a student, developer, or enthusiast, StackIt provides a clean and functional environment to ask, answer, and discuss technical or domain-specific queries. Inspired by platforms like Stack Overflow, StackIt focuses on simplicity, clarity, and performance.
-
----
-## Features
--  **Rich Text Editor Integration (TipTap)**
-
--  **User Authentication & Authorization**
-
--  **Create, Edit, Delete Questions & Answers**
-
--  **Search and Tag-Based Filtering**
-
--  **Comment System for Community Interaction**
-
--  **Profile Management and Activity Tracking**
-
--  **RESTful API with Express.js**
-
--  **MongoDB-based Persistent Storage**
-
----
-
-## Checkout latest Deployment
-
-Coming soon..
-
----
-
-## 🛠 Tech Stack
-
-| Layer         | Technologies Used                    |
-|---------------|---------------------------------------|
-| Frontend      | React.js, Tip-Tap (Editor), Tailwind CSS    |
-| Backend       | Node.js, Express.js     |
-| Database       | MongoDB (Mongoose ODM)     |
-| Auth       | JWT Authentication, Bcrypt.js               |
-| API Type| REST API               |
-
----
-
-## Getting Started
-### 1. Clone the Repo.
-Follow command :
-```bash
-git clone https://github.com/Sudhirkumar6009/StackIt_Odoo.git
-cd ./StackIt_Odoo
-```
-### 2. Install Dependencies
-Install dependencies on both `./client` and `./server` : 
-```bash
-npm install
-```
-### 3. Run Locally Development
-3.1. For `./client` use this command : 
-```bash
-npm run dev
-```
-3.2. For `./server` use this command : 
-```bash
-npm start
-```
-### Now your Development is live on local port :8080
-
-**Important** Development uses some environment variables for both frontend and backend. User needs to add `.env` file on both directories and provide KEYS as follows : 
-
-### client Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|VITE_BACKEND|http://localhost:8000 *Backend server*|
-
-### server Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|MONGNO_URL|mongodb+srv://XX:XX...mongodb.net.. *MongoDB URL*|
-|PORT|8000 *Backend port*|
-|CLIENT_URL| http://localhost:9000 *Client url*|
-|JWT_SECRET|XXXXX *secret key for JWT token*|
-
-### Contact
-For questions or issues,
-MAIL ME : sudhir.kuchara@gmail.com :)
-Make same formated md file for this project.
- # StackIt – A Minimal Q&A Forum Platform
-
-A lightweight, collaborative, and user-friendly Q&A Forum Platform built for structured knowledge sharing. Powered by React, Express.js, MongoDB, and enriched with a Rich Text Editor using TipTap.
-
----
-## Overview
-**StackIt** is a minimalistic question-and-answer platform designed to foster community learning. Whether you're a student, developer, or enthusiast, StackIt provides a clean and functional environment to ask, answer, and discuss technical or domain-specific queries. Inspired by platforms like Stack Overflow, StackIt focuses on simplicity, clarity, and performance.
-
----
-## Features
--  **Rich Text Editor Integration (TipTap)**
-
--  **User Authentication & Authorization**
-
--  **Create, Edit, Delete Questions & Answers**
-
--  **Search and Tag-Based Filtering**
-
--  **Comment System for Community Interaction**
-
--  **Profile Management and Activity Tracking**
-
--  **RESTful API with Express.js**
-
--  **MongoDB-based Persistent Storage**
-
----
-
-## Checkout latest Deployment
-
-Coming soon..
-
----
-
-## 🛠 Tech Stack
-
-| Layer         | Technologies Used                    |
-|---------------|---------------------------------------|
-| Frontend      | React.js, Tip-Tap (Editor), Tailwind CSS    |
-| Backend       | Node.js, Express.js     |
-| Database       | MongoDB (Mongoose ODM)     |
-| Auth       | JWT Authentication, Bcrypt.js               |
-| API Type| REST API               |
-
----
-
-## Getting Started
-### 1. Clone the Repo.
-Follow command :
-```bash
-git clone https://github.com/Sudhirkumar6009/StackIt_Odoo.git
-cd ./StackIt_Odoo
-```
-### 2. Install Dependencies
-Install dependencies on both `./client` and `./server` : 
-```bash
-npm install
-```
-### 3. Run Locally Development
-3.1. For `./client` use this command : 
-```bash
-npm run dev
-```
-3.2. For `./server` use this command : 
-```bash
-npm start
-```
-### Now your Development is live on local port :8080
-
-**Important** Development uses some environment variables for both frontend and backend. User needs to add `.env` file on both directories and provide KEYS as follows : 
-
-### client Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|VITE_BACKEND|http://localhost:8000 *Backend server*|
-
-### server Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|MONGNO_URL|mongodb+srv://XX:XX...mongodb.net.. *MongoDB URL*|
-|PORT|8000 *Backend port*|
-|CLIENT_URL| http://localhost:9000 *Client url*|
-|JWT_SECRET|XXXXX *secret key for JWT token*|
-
-### Contact
-For questions or issues,
-MAIL ME : sudhir.kuchara@gmail.com :)
-Make same formated md file for this project.
- # StackIt – A Minimal Q&A Forum Platform
-
-A lightweight, collaborative, and user-friendly Q&A Forum Platform built for structured knowledge sharing. Powered by React, Express.js, MongoDB, and enriched with a Rich Text Editor using TipTap.
-
----
-## Overview
-**StackIt** is a minimalistic question-and-answer platform designed to foster community learning. Whether you're a student, developer, or enthusiast, StackIt provides a clean and functional environment to ask, answer, and discuss technical or domain-specific queries. Inspired by platforms like Stack Overflow, StackIt focuses on simplicity, clarity, and performance.
-
----
-## Features
--  **Rich Text Editor Integration (TipTap)**
-
--  **User Authentication & Authorization**
-
--  **Create, Edit, Delete Questions & Answers**
-
--  **Search and Tag-Based Filtering**
-
--  **Comment System for Community Interaction**
-
--  **Profile Management and Activity Tracking**
-
--  **RESTful API with Express.js**
-
--  **MongoDB-based Persistent Storage**
-
----
-
-## Checkout latest Deployment
-
-Coming soon..
-
----
-
-## 🛠 Tech Stack
-
-| Layer         | Technologies Used                    |
-|---------------|---------------------------------------|
-| Frontend      | React.js, Tip-Tap (Editor), Tailwind CSS    |
-| Backend       | Node.js, Express.js     |
-| Database       | MongoDB (Mongoose ODM)     |
-| Auth       | JWT Authentication, Bcrypt.js               |
-| API Type| REST API               |
-
----
-
-## Getting Started
-### 1. Clone the Repo.
-Follow command :
-```bash
-git clone https://github.com/Sudhirkumar6009/StackIt_Odoo.git
-cd ./StackIt_Odoo
-```
-### 2. Install Dependencies
-Install dependencies on both `./client` and `./server` : 
-```bash
-npm install
-```
-### 3. Run Locally Development
-3.1. For `./client` use this command : 
-```bash
-npm run dev
-```
-3.2. For `./server` use this command : 
-```bash
-npm start
-```
-### Now your Development is live on local port :8080
-
-**Important** Development uses some environment variables for both frontend and backend. User needs to add `.env` file on both directories and provide KEYS as follows : 
-
-### client Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|VITE_BACKEND|http://localhost:8000 *Backend server*|
-
-### server Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|MONGNO_URL|mongodb+srv://XX:XX...mongodb.net.. *MongoDB URL*|
-|PORT|8000 *Backend port*|
-|CLIENT_URL| http://localhost:9000 *Client url*|
-|JWT_SECRET|XXXXX *secret key for JWT token*|
-
-### Contact
-For questions or issues,
-MAIL ME : sudhir.kuchara@gmail.com :)
-Make same formated md file for this project.
-
----
-## Overview
-**StackIt** is a minimalistic question-and-answer platform designed to foster community learning. Whether you're a student, developer, or enthusiast, StackIt provides a clean and functional environment to ask, answer, and discuss technical or domain-specific queries. Inspired by platforms like Stack Overflow, StackIt focuses on simplicity, clarity, and performance.
-
----
-## Features
--  **Rich Text Editor Integration (TipTap)**
-
--  **User Authentication & Authorization**
-
--  **Create, Edit, Delete Questions & Answers**
-
--  **Search and Tag-Based Filtering**
-
--  **Comment System for Community Interaction**
-
--  **Profile Management and Activity Tracking**
-
--  **RESTful API with Express.js**
-
--  **MongoDB-based Persistent Storage**
-
----
-
-## Checkout latest Deployment
-
-Coming soon..
-
----
-
-## 🛠 Tech Stack
-
-| Layer         | Technologies Used                    |
-|---------------|---------------------------------------|
-| Frontend      | React.js, Tip-Tap (Editor), Tailwind CSS    |
-| Backend       | Node.js, Express.js     |
-| Database       | MongoDB (Mongoose ODM)     |
-| Auth       | JWT Authentication, Bcrypt.js               |
-| API Type| REST API               |
-
----
-
-## Getting Started
-### 1. Clone the Repo.
-Follow command :
-```bash
-git clone https://github.com/Sudhirkumar6009/StackIt_Odoo.git
-cd ./StackIt_Odoo
-```
-### 2. Install Dependencies
-Install dependencies on both `./client` and `./server` : 
-```bash
-npm install
-```
-### 3. Run Locally Development
-3.1. For `./client` use this command : 
-```bash
-npm run dev
-```
-3.2. For `./server` use this command : 
-```bash
-npm start
-```
-### Now your Development is live on local port :8080
-
-**Important** Development uses some environment variables for both frontend and backend. User needs to add `.env` file on both directories and provide KEYS as follows : 
-
-### client Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|VITE_BACKEND|http://localhost:8000 *Backend server*|
-
-### server Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|MONGNO_URL|mongodb+srv://XX:XX...mongodb.net.. *MongoDB URL*|
-|PORT|8000 *Backend port*|
-|CLIENT_URL| http://localhost:9000 *Client url*|
-|JWT_SECRET|XXXXX *secret key for JWT token*|
-
-### Contact
-For questions or issues,
-MAIL ME : sudhir.kuchara@gmail.com :)
-Make same formated md file for this project.
 # ExpenseFlow – Enterprise Expense Management Platform
 
 A powerful, enterprise-grade expense management system designed for seamless financial workflow automation. Built with Next.js 15, Express.js, MongoDB, and enriched with AI-powered OCR, real-time currency conversion, and intelligent approval workflows.
@@ -406,267 +57,402 @@ Inspired by enterprise expense management solutions, ExpenseFlow focuses on auto
 
 ### 💱 *Advanced Multi-Currency System*
 - 🌍 *150+ Currencies Supported* – Global coverage for international teams
+- 📈 *Real-Time Exchange Rates* – Live conversion using ExchangeRate API
+- 🗺 *Country-to-Currency Mapping* – Automatic currency selection based on location
+- 💼 *Company Default Currency* – All expenses displayed in organizational standard
+- 📊 *Dual Amount Storage* – Preserve both original and converted amounts
+- ⚡ *Performance Optimized* – 1-hour rate caching for speed
 
-# StackIt – A Minimal Q&A Forum Platform
+### 🤖 *AI-Powered OCR Receipt Processing*
+- 📸 *Automatic Data Extraction* – Extract key information from receipt images
+- 🎯 *Smart Field Detection*:
+  - Amount and currency recognition
+  - Date parsing (multiple formats)
+  - Merchant/vendor identification
+  - Category auto-suggestion
+- 📋 *Line-Item Extraction* – Itemized receipt parsing
+- 🎖 *Confidence Scoring* – Accuracy indicators for extracted data
+- 📷 *Multi-Format Support* – JPEG, PNG, PDF compatibility
+- 🔍 *Gemini AI Integration* – Advanced OCR using Google's Gemini 1.5 Flash
 
-A lightweight, collaborative, and user-friendly Q&A Forum Platform built for structured knowledge sharing. Powered by React, Express.js, MongoDB, and enriched with a Rich Text Editor using TipTap.
+### 💼 *Comprehensive Expense Management*
+- 📝 *Rich Expense Creation* – Submit expenses with detailed information
+- 🌐 *Any Currency Support* – Submit in local currency, view in company standard
+- 📚 *Complete History* – Track all expenses across all statuses
+- ✏ *Edit Rejected Claims* – Revise and resubmit declined expenses
+- 🔍 *Real-Time Status Tracking* – Monitor approval progress live
+- 📎 *Attachment Management* – Upload multiple receipts and documents
+- 🕐 *Comprehensive Audit Trail* – Full approval history with comments
 
----
-## Overview
-**StackIt** is a minimalistic question-and-answer platform designed to foster community learning. Whether you're a student, developer, or enthusiast, StackIt provides a clean and functional environment to ask, answer, and discuss technical or domain-specific queries. Inspired by platforms like Stack Overflow, StackIt focuses on simplicity, clarity, and performance.
-
----
-## Features
--  **Rich Text Editor Integration (TipTap)**
-
--  **User Authentication & Authorization**
-
--  **Create, Edit, Delete Questions & Answers**
-
--  **Search and Tag-Based Filtering**
-
--  **Comment System for Community Interaction**
-
--  **Profile Management and Activity Tracking**
-
--  **RESTful API with Express.js**
-
--  **MongoDB-based Persistent Storage**
-
----
-
-## Checkout latest Deployment
-
-Coming soon..
-
----
-
-## 🛠 Tech Stack
-
-| Layer         | Technologies Used                    |
-|---------------|---------------------------------------|
-| Frontend      | React.js, Tip-Tap (Editor), Tailwind CSS    |
-| Backend       | Node.js, Express.js     |
-| Database       | MongoDB (Mongoose ODM)     |
-| Auth       | JWT Authentication, Bcrypt.js               |
-| API Type| REST API               |
+### 🔐 *Enterprise-Grade Security & Permissions*
+- 🔑 *JWT Authentication* – Secure token-based auth with 30-day expiration
+- 🛡 *Role-Based Access Control (RBAC)*:
+  - *Admin*: Full system access, user/workflow management
+  - *Manager*: Approve/reject, view team expenses, submit own claims
+  - *Employee*: Submit and track personal expenses
+- 🏢 *Company-Level Isolation* – Multi-tenant architecture
+- 🔒 *Password Hashing* – Bcrypt encryption for credentials
+- ✅ *Input Validation* – Comprehensive request validation
+- 🚫 *CORS Protection* – Controlled cross-origin access
 
 ---
 
-## Getting Started
-### 1. Clone the Repo.
-Follow command :
-```bash
-git clone https://github.com/Sudhirkumar6009/StackIt_Odoo.git
-cd ./StackIt_Odoo
-```
-### 2. Install Dependencies
-Install dependencies on both `./client` and `./server` : 
-```bash
-npm install
-```
-### 3. Run Locally Development
-3.1. For `./client` use this command : 
-```bash
-npm run dev
-```
-3.2. For `./server` use this command : 
-```bash
-npm start
-```
-### Now your Development is live on local port :8080
+## 📸 Screenshots & Demo
 
-**Important** Development uses some environment variables for both frontend and backend. User needs to add `.env` file on both directories and provide KEYS as follows : 
+###   *Live Deployment*
+Coming soon...
 
-### client Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|VITE_BACKEND|http://localhost:8000 *Backend server*|
-
-### server Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|MONGNO_URL|mongodb+srv://XX:XX...mongodb.net.. *MongoDB URL*|
-|PORT|8000 *Backend port*|
-|CLIENT_URL| http://localhost:9000 *Client url*|
-|JWT_SECRET|XXXXX *secret key for JWT token*|
-
-### Contact
-For questions or issues,
-MAIL ME : sudhir.kuchara@gmail.com :)
-Make same formated md file for this project.
-
----
-## Overview
-**StackIt** is a minimalistic question-and-answer platform designed to foster community learning. Whether you're a student, developer, or enthusiast, StackIt provides a clean and functional environment to ask, answer, and discuss technical or domain-specific queries. Inspired by platforms like Stack Overflow, StackIt focuses on simplicity, clarity, and performance.
-
----
-## Features
--  **Rich Text Editor Integration (TipTap)**
-
--  **User Authentication & Authorization**
-
--  **Create, Edit, Delete Questions & Answers**
-
--  **Search and Tag-Based Filtering**
-
--  **Comment System for Community Interaction**
-
--  **Profile Management and Activity Tracking**
-
--  **RESTful API with Express.js**
-
--  **MongoDB-based Persistent Storage**
-
----
-
-## Checkout latest Deployment
-
-Coming soon..
+### 📱 *Dashboard Previews*
+- *Admin Dashboard*: User management, workflow configuration, system analytics
+- *Manager Dashboard*: Pending approvals with inline actions, team insights, personal expenses
+- *Employee Dashboard*: Expense submission, OCR processing, approval tracking
 
 ---
 
 ## 🛠 Tech Stack
 
-| Layer         | Technologies Used                    |
-|---------------|---------------------------------------|
-| Frontend      | React.js, Tip-Tap (Editor), Tailwind CSS    |
-| Backend       | Node.js, Express.js     |
-| Database       | MongoDB (Mongoose ODM)     |
-| Auth       | JWT Authentication, Bcrypt.js               |
-| API Type| REST API               |
+| Layer              | Technologies Used                                      |
+|--------------------|-------------------------------------------------------|
+| *Frontend*       | Next.js 15.5.4, React 19, TypeScript, Tailwind CSS   |
+| *Backend*        | Node.js, Express.js, RESTful API                      |
+| *Database*       | MongoDB (Mongoose ODM)                                |
+| *Authentication* | JWT, Bcrypt.js                                        |
+| *AI/ML*          | Google Gemini 1.5 Flash (OCR)                        |
+| *External APIs*  | ExchangeRate API, RestCountries API                  |
+| *Dev Tools*      | ESLint, Prettier, Nodemon                            |
 
 ---
 
-## Getting Started
-### 1. Clone the Repo.
-Follow command :
-```bash
-git clone https://github.com/Sudhirkumar6009/StackIt_Odoo.git
-cd ./StackIt_Odoo
-```
-### 2. Install Dependencies
-Install dependencies on both `./client` and `./server` : 
-```bash
+## 🚀 Getting Started
+
+### Prerequisites
+Ensure you have the following installed:
+- *Node.js* (v18 or higher)
+- *MongoDB* (local instance or MongoDB Atlas)
+- *npm* or *yarn* package manager
+
+### ⿡ Clone the Repository
+bash
+git clone https://github.com/hetpatel733/Expense-Management-Odoo.git
+cd Expense-Management-Odoo
+
+
+### ⿢ Install Dependencies
+
+*Install server dependencies:*
+bash
+cd server
 npm install
-```
-### 3. Run Locally Development
-3.1. For `./client` use this command : 
-```bash
-npm run dev
-```
-3.2. For `./server` use this command : 
-```bash
-npm start
-```
-### Now your Development is live on local port :8080
 
-**Important** Development uses some environment variables for both frontend and backend. User needs to add `.env` file on both directories and provide KEYS as follows : 
 
-### client Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|VITE_BACKEND|http://localhost:8000 *Backend server*|
-
-### server Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|MONGNO_URL|mongodb+srv://XX:XX...mongodb.net.. *MongoDB URL*|
-|PORT|8000 *Backend port*|
-|CLIENT_URL| http://localhost:9000 *Client url*|
-|JWT_SECRET|XXXXX *secret key for JWT token*|
-
-### Contact
-For questions or issues,
-MAIL ME : sudhir.kuchara@gmail.com :)
-Make same formated md file for this project.
-
----
-## Overview
-**StackIt** is a minimalistic question-and-answer platform designed to foster community learning. Whether you're a student, developer, or enthusiast, StackIt provides a clean and functional environment to ask, answer, and discuss technical or domain-specific queries. Inspired by platforms like Stack Overflow, StackIt focuses on simplicity, clarity, and performance.
-
----
-## Features
--  **Rich Text Editor Integration (TipTap)**
-
--  **User Authentication & Authorization**
-
--  **Create, Edit, Delete Questions & Answers**
-
--  **Search and Tag-Based Filtering**
-
--  **Comment System for Community Interaction**
-
--  **Profile Management and Activity Tracking**
-
--  **RESTful API with Express.js**
-
--  **MongoDB-based Persistent Storage**
-
----
-
-## Checkout latest Deployment
-
-Coming soon..
-
----
-
-## 🛠 Tech Stack
-
-| Layer         | Technologies Used                    |
-|---------------|---------------------------------------|
-| Frontend      | React.js, Tip-Tap (Editor), Tailwind CSS    |
-| Backend       | Node.js, Express.js     |
-| Database       | MongoDB (Mongoose ODM)     |
-| Auth       | JWT Authentication, Bcrypt.js               |
-| API Type| REST API               |
-
----
-
-## Getting Started
-### 1. Clone the Repo.
-Follow command :
-```bash
-git clone https://github.com/Sudhirkumar6009/StackIt_Odoo.git
-cd ./StackIt_Odoo
-```
-### 2. Install Dependencies
-Install dependencies on both `./client` and `./server` : 
-```bash
+*Install client dependencies:*
+bash
+cd ../client
 npm install
-```
-### 3. Run Locally Development
-3.1. For `./client` use this command : 
-```bash
-npm run dev
-```
-3.2. For `./server` use this command : 
-```bash
+
+
+### ⿣ Environment Configuration
+
+#### Server Environment Variables
+Create server/.env:
+env
+# Server Configuration
+NODE_ENV=development
+PORT=5000
+
+# Database
+MONGODB_URI=mongodb://localhost:27017/expense-management
+
+# Authentication
+JWT_SECRET=your_super_secret_jwt_key_change_in_production
+JWT_EXPIRE=30d
+
+# Gemini AI (for OCR)
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Client URL (for CORS)
+CLIENT_URL=http://localhost:3001
+
+
+#### Client Environment Variables
+Create client/.env:
+env
+# API Configuration
+NEXT_PUBLIC_API_URL=http://localhost:5000
+
+# External APIs (Optional - has fallbacks)
+NEXT_PUBLIC_CURRENCY_API=https://api.exchangerate-api.com/v4/latest
+NEXT_PUBLIC_COUNTRIES_API=https://restcountries.com/v3.1/all
+
+# Gemini AI (for OCR)
+NEXT_PUBLIC_GEMINI_API_KEY=your_gemini_api_key_here
+
+
+### ⿤ Run Development Servers
+
+*Start Backend Server:*
+bash
+cd server
 npm start
-```
-### Now your Development is live on local port :8080
+# or for auto-reload during development
+npm run dev
 
-**Important** Development uses some environment variables for both frontend and backend. User needs to add `.env` file on both directories and provide KEYS as follows : 
+Backend runs on http://localhost:5000
 
-### client Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|VITE_BACKEND|http://localhost:8000 *Backend server*|
+*Start Frontend Client:*
+bash
+cd client
+npm run dev
 
-### server Environment Variables
-|NAME|INFORMATION|
-|----|-----------|
-|MONGNO_URL|mongodb+srv://XX:XX...mongodb.net.. *MongoDB URL*|
-|PORT|8000 *Backend port*|
-|CLIENT_URL| http://localhost:9000 *Client url*|
-|JWT_SECRET|XXXXX *secret key for JWT token*|
+Frontend runs on http://localhost:3001
 
-### Contact
-For questions or issues,
-MAIL ME : sudhir.kuchara@gmail.com :)
-Make same formatted md file for this project.
+### ✅ Your Development Environment is Now Live!
+
+Access the application at:
+- *Frontend*: http://localhost:3001
+- *Backend API*: http://localhost:5000
+- *API Docs*: http://localhost:5000/api
+
+---
+
+### ✅ *Authentication & User Management*
+- Auto-create company on first signup
+- Country-based currency auto-selection
+- Role-based access control (Admin, Manager, Employee)
+- Manager-employee relationships
+- User activation/deactivation
+
 ### ✅ *Advanced Approval Workflows*
 - *Manager Approval First* - Configurable manager approval before workflow
+- *Multi-Level Sequential Approval* - Step-by-step approval chain
+- *Conditional Rules*:
+  - Percentage-based approval (e.g., 60% of approvers)
+  - Specific approver auto-approval (e.g., CFO)
+  - Hybrid rules (percentage OR specific approver)
+- *Flexible Configuration* - Multiple workflows for different scenarios
+- *Admin Override* - Emergency approval capability
+- *Auto-Approve Threshold* - Expenses below threshold auto-approve
+
+### ✅ *Multi-Currency Support*
+- 150+ currencies supported
+- Real-time exchange rate conversion
+- Country-to-currency mapping
+- Display amounts in company default currency
+- Store both original and converted amounts
+- Cached exchange rates for performance
+
+### ✅ *OCR Receipt Processing*
+- Automatic data extraction from receipt images
+- Extracts: Amount, Date, Merchant name, Category
+- Smart category detection
+- Line-item extraction
+- Confidence scoring
+- Support for JPEG, PNG images
+
+### ✅ *Expense Management*
+- Submit expenses in any currency
+- View expense history (Approved, Rejected, Pending)
+- Edit rejected expenses
+- Track approval status
+- Rich expense details (line items, notes, receipts)
+- Comprehensive audit trail
+
+### ✅ *Role-Based Permissions*
+- *Admin*: Full system access, user management, workflow configuration
+- *Manager*: Approve/reject expenses, view team expenses
+- *Employee*: Submit and track own expenses
+
+---
+
+## 📚 Complete Documentation
+
+| Document | Description |
+|----------|-------------|
+| *[IMPLEMENTATION_SUMMARY.md](./IMPLEMENTATION_SUMMARY.md)* | ✅ Complete feature checklist and achievement summary |
+| *[COMPLETE_IMPLEMENTATION_GUIDE.md](./COMPLETE_IMPLEMENTATION_GUIDE.md)* | 📖 Step-by-step testing guide with real examples |
+| *[ARCHITECTURE_DIAGRAMS.md](./ARCHITECTURE_DIAGRAMS.md)* | 🏗 System architecture and workflow diagrams |
+| *[TESTING_CHECKLIST.md](./TESTING_CHECKLIST.md)* | 🧪 Comprehensive testing suite (59+ test cases) |
+| *[PROJECT_STRUCTURE.md](./PROJECT_STRUCTURE.md)* | 📁 Detailed codebase structure |
+| *[SCHEMAS_DOCUMENTATION.md](./SCHEMAS_DOCUMENTATION.md)* | 📊 Database schema reference |
+| *[server/API_DOCUMENTATION.md](./server/API_DOCUMENTATION.md)* | 🔌 Complete API endpoint reference |
+| *[server/COMPLETE_API_DOCUMENTATION.md](./server/COMPLETE_API_DOCUMENTATION.md)* | 📡 Extended API documentation |
+
+---
+
+## 🎯 Quick Start Guide
+
+### Step 1: Register Admin & Auto-Create Company
+bash
+POST http://localhost:5000/api/auth/register/admin
+Content-Type: application/json
+
+{
+  "email": "admin@acme.com",
+  "password": "SecurePass123!",
+  "firstName": "John",
+  "lastName": "Admin",
+  "companyName": "Acme Corporation",
+  "country": "United States",
+  "defaultCurrency": "USD",
+  "phone": "+1234567890"
+}
+
+
+*✅ Result:*
+- Company created with USD as default currency
+- Admin user account created
+- JWT authentication token returned
+- Ready to add users and configure workflows
+
+### Step 2: Create Manager & Employee Users
+bash
+# Create Manager
+POST /api/users
+Authorization: Bearer {admin_token}
+Content-Type: application/json
+
+{
+  "email": "manager@acme.com",
+  "password": "Manager123!",
+  "firstName": "Jane",
+  "lastName": "Manager",
+  "role": "Manager",
+  "department": "Finance"
+}
+
+# Create Employee under Manager
+POST /api/users
+Authorization: Bearer {admin_token}
+
+{
+  "email": "employee@acme.com",
+  "password": "Employee123!",
+  "firstName": "Bob",
+  "lastName": "Employee",
+  "role": "Employee",
+  "department": "Sales",
+  "manager": "{manager_id}"
+}
+
+
+### Step 3: Configure Approval Workflow
+bash
+POST /api/approval-flows
+Authorization: Bearer {admin_token}
+
+{
+  "name": "Standard Approval Flow",
+  "description": "Default approval for all expenses",
+  "approvers": [
+    { "user": "{manager_id}", "step": 1 },
+    { "user": "{finance_director_id}", "step": 2 }
+  ],
+  "rules": {
+    "percentageRequired": 60,
+    "requireSequential": true,
+    "autoApproveUser": "{cfo_id}"
+  },
+  "isDefault": true,
+  "applicableCategories": ["All"]
+}
+
+
+### Step 4: Submit Expense with AI OCR
+bash
+# Step 4.1: Process Receipt with AI OCR
+POST /api/ocr/process
+Authorization: Bearer {employee_token}
+Content-Type: multipart/form-data
+
+receipt: [Upload receipt image - JPEG/PNG]
+
+# Step 4.2: Submit Extracted Expense
+POST /api/expenses
+Authorization: Bearer {employee_token}
+
+{
+  "title": "Client Lunch Meeting",
+  "description": "Business lunch with potential client",
+  "amount": 150.50,
+  "currency": "USD",
+  "category": "Meals & Entertainment",
+  "date": "2025-10-04",
+  "receiptUrl": "extracted_from_ocr"
+}
+
+
+### Step 5: Manager Approval with Comments
+bash
+# Get Pending Approvals
+GET /api/expenses/pending/approvals
+Authorization: Bearer {manager_token}
+
+# Approve with Feedback
+POST /api/expenses/{expense_id}/approve
+Authorization: Bearer {manager_token}
+
+{
+  "comments": "Approved - Valid business expense with proper documentation"
+}
+
+# Or Reject with Reason
+POST /api/expenses/{expense_id}/reject
+{
+  "comments": "Rejected - Missing itemized receipt. Please resubmit."
+}
+
+
+---
+
+## 🏗 System Architecture
+
+
+┌─────────────────────────────────────────────────────────────┐
+│                    CLIENT (Next.js 15)                       │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
+│  │   Admin UI   │  │  Manager UI  │  │ Employee UI  │      │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘      │
+└─────────┼──────────────────┼──────────────────┼─────────────┘
+          │                  │                  │
+          └──────────────────┼──────────────────┘
+                             ↓
+┌─────────────────────────────────────────────────────────────┐
+│              EXPRESS.JS REST API (Node.js)                   │
+│  ┌─────────┐  ┌──────────┐  ┌─────────┐  ┌──────────┐     │
+│  │  Auth   │  │ Expenses │  │  Users  │  │Workflows │     │
+│  │Middleware│  │Controller│  │ Manager │  │  Engine  │     │
+│  └─────────┘  └──────────┘  └─────────┘  └──────────┘     │
+└─────────────────────────────────────────────────────────────┘
+                             ↓
+          ┌──────────────────┼──────────────────┐
+          ↓                  ↓                  ↓
+┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+│   MongoDB    │   │  Gemini AI   │   │ External APIs│
+│   Database   │   │  (OCR/ML)    │   │  (Currency)  │
+└──────────────┘   └──────────────┘   └──────────────┘
+
+
+### 🔄 Expense Approval Flow
+
+
+Employee Submits Expense
+         ↓
+Check Auto-Approve Threshold
+         ↓
+Manager Approval (Step 0) ─────→ [Optional: Skip if disabled]
+         ↓
+Apply Conditional Rules:
+  • Percentage-based approval
+  • Specific user auto-approve
+  • Hybrid conditions
+         ↓
+Sequential Workflow Steps
+  Step 1 → Step 2 → Step 3 → ...
+         ↓
+All Approvals Complete ────→ APPROVED ✅
+         ↓
+Expense Finalized & Recorded
+
 
 ### 📦 Tech Components
 
