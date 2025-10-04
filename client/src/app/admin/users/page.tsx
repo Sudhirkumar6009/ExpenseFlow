@@ -166,7 +166,9 @@ const UserManagementPage = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">User Management</h1>
+                    <h1 className="text-4xl font-bold mb-2">
+            <span className="gradient-text-primary">User Management</span>
+          </h1>
           <p className="text-gray-600">
             Create and manage employees, managers, and assign roles
           </p>

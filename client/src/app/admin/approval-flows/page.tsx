@@ -232,8 +232,8 @@ const ApprovalFlowManagementPage = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Approval Flow Management
+          <h1 className="text-4xl font-bold mb-2">
+            <span className="gradient-text-primary">Approval Management Flows</span>
           </h1>
           <p className="text-gray-600">
             Configure sequential approval workflows for expense processing
