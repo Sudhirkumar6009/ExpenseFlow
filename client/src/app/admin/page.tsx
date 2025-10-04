@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import PanelLayout from '@/components/layout/PanelLayout';
-import Link from 'next/link';
+import React, { useState, useEffect } from "react";
+import PanelLayout from "@/components/layout/PanelLayout";
+import Link from "next/link";
+import { convertToINR, formatINR } from "@/lib/currencyConverter";
 import {
   Users,
   GitBranch,
@@ -13,8 +14,8 @@ import {
   AlertCircle,
   ArrowRight,
   DollarSign,
-} from 'lucide-react';
-import api from '@/lib/api';
+} from "lucide-react";
+import api from "@/lib/api";
 
 interface DashboardStats {
   totalUsers: number;
@@ -44,6 +45,15 @@ const AdminDashboardPage = () => {
   });
   const [recentExpenses, setRecentExpenses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [inrAmounts, setInrAmounts] = useState<{
+    total: number;
+    approved: number;
+    expenses: { [key: string]: number };
+  }>({
+    total: 0,
+    approved: 0,
+    expenses: {},
+  });
 
   useEffect(() => {
     fetchDashboardData();
@@ -52,11 +62,12 @@ const AdminDashboardPage = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [usersResponse, expensesResponse, flowsResponse] = await Promise.all([
-        api.getUsers(''),
-        api.getExpenses({}),
-        api.getApprovalFlows(''),
-      ]);
+      const [usersResponse, expensesResponse, flowsResponse] =
+        await Promise.all([
+          api.getUsers(""),
+          api.getExpenses({}),
+          api.getApprovalFlows(""),
+        ]);
 
       const users = usersResponse;
       const expenses = expensesResponse;
@@ -65,21 +76,21 @@ const AdminDashboardPage = () => {
       // Calculate stats
       const totalUsers = Array.isArray(users) ? users.length : 0;
       const totalManagers = Array.isArray(users)
-        ? users.filter((u: any) => u.role === 'Manager').length
+        ? users.filter((u: any) => u.role === "Manager").length
         : 0;
       const totalEmployees = Array.isArray(users)
-        ? users.filter((u: any) => u.role === 'Employee').length
+        ? users.filter((u: any) => u.role === "Employee").length
         : 0;
 
       const totalExpenses = Array.isArray(expenses) ? expenses.length : 0;
       const pendingExpenses = Array.isArray(expenses)
-        ? expenses.filter((e: any) => e.status === 'Pending').length
+        ? expenses.filter((e: any) => e.status === "Pending").length
         : 0;
       const approvedExpenses = Array.isArray(expenses)
-        ? expenses.filter((e: any) => e.status === 'Approved').length
+        ? expenses.filter((e: any) => e.status === "Approved").length
         : 0;
       const rejectedExpenses = Array.isArray(expenses)
-        ? expenses.filter((e: any) => e.status === 'Rejected').length
+        ? expenses.filter((e: any) => e.status === "Rejected").length
         : 0;
 
       const totalAmount = Array.isArray(expenses)
@@ -87,7 +98,7 @@ const AdminDashboardPage = () => {
         : 0;
       const approvedAmount = Array.isArray(expenses)
         ? expenses
-            .filter((e: any) => e.status === 'Approved')
+            .filter((e: any) => e.status === "Approved")
             .reduce((sum: number, e: any) => sum + (e.amount || 0), 0)
         : 0;
 
@@ -115,9 +126,39 @@ const AdminDashboardPage = () => {
           )
           .slice(0, 5);
         setRecentExpenses(sorted);
+
+        // Convert amounts to INR
+        const user = await api.getCurrentUser();
+        const companyCurrency = (user as any).company?.defaultCurrency || "USD";
+
+        const totalInINR = await convertToINR(totalAmount, companyCurrency);
+        const approvedInINR = await convertToINR(
+          approvedAmount,
+          companyCurrency
+        );
+
+        // Convert individual expense amounts
+        const expenseAmounts: { [key: string]: number } = {};
+        for (const expense of sorted) {
+          try {
+            const inrAmount = await convertToINR(
+              expense.amount,
+              expense.currency || companyCurrency
+            );
+            expenseAmounts[(expense as any)._id] = inrAmount;
+          } catch (err) {
+            expenseAmounts[(expense as any)._id] = expense.amount;
+          }
+        }
+
+        setInrAmounts({
+          total: totalInINR,
+          approved: approvedInINR,
+          expenses: expenseAmounts,
+        });
       }
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
+      console.error("Error fetching dashboard data:", error);
     } finally {
       setLoading(false);
     }
@@ -125,45 +166,45 @@ const AdminDashboardPage = () => {
 
   const quickActions = [
     {
-      title: 'Create User',
-      description: 'Add a new employee or manager',
+      title: "Create User",
+      description: "Add a new employee or manager",
       icon: Users,
-      href: '/admin/users',
-      color: 'bg-blue-500',
+      href: "/admin/users",
+      color: "bg-blue-500",
     },
     {
-      title: 'Create Approval Flow',
-      description: 'Set up a new approval workflow',
+      title: "Create Approval Flow",
+      description: "Set up a new approval workflow",
       icon: GitBranch,
-      href: '/admin/approval-flows',
-      color: 'bg-purple-500',
+      href: "/admin/approval-flows",
+      color: "bg-purple-500",
     },
     {
-      title: 'View All Expenses',
-      description: 'Review and manage expenses',
+      title: "View All Expenses",
+      description: "Review and manage expenses",
       icon: Receipt,
-      href: '/admin/expenses',
-      color: 'bg-green-500',
+      href: "/admin/expenses",
+      color: "bg-green-500",
     },
     {
-      title: 'Company Settings',
-      description: 'Update company information',
+      title: "Company Settings",
+      description: "Update company information",
       icon: Building2,
-      href: '/admin/company',
-      color: 'bg-orange-500',
+      href: "/admin/company",
+      color: "bg-orange-500",
     },
   ];
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'Approved':
+      case "Approved":
         return (
           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-green-500/20 text-green-400 border border-green-500/30">
             <CheckCircle className="h-3 w-3 mr-1" />
             Approved
           </span>
         );
-      case 'Rejected':
+      case "Rejected":
         return (
           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30">
             <XCircle className="h-3 w-3 mr-1" />
@@ -195,7 +236,8 @@ const AdminDashboardPage = () => {
 
   return (
     <PanelLayout role="Admin">
-      <div className="max-w-7xl mx-auto">{/* Welcome Section */}
+      <div className="max-w-7xl mx-auto">
+        {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2">
             <span className="gradient-text-primary">Admin Dashboard</span>
@@ -216,7 +258,8 @@ const AdminDashboardPage = () => {
                   {stats.totalUsers}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
-                  {stats.totalManagers} Managers, {stats.totalEmployees} Employees
+                  {stats.totalManagers} Managers, {stats.totalEmployees}{" "}
+                  Employees
                 </p>
               </div>
               <Users className="h-12 w-12 text-blue-500 opacity-30" />
@@ -245,10 +288,10 @@ const AdminDashboardPage = () => {
               <div>
                 <p className="text-sm text-gray-400">Total Amount</p>
                 <p className="text-3xl font-bold text-white mt-1">
-                  ${stats.totalAmount.toFixed(0)}
+                  {formatINR(inrAmounts.total)}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
-                  ${stats.approvedAmount.toFixed(0)} Approved
+                  {formatINR(inrAmounts.approved)} Approved
                 </p>
               </div>
               <DollarSign className="h-12 w-12 text-purple-500 opacity-30" />
@@ -280,9 +323,7 @@ const AdminDashboardPage = () => {
             <p className="text-3xl font-bold text-yellow-500">
               {stats.pendingExpenses}
             </p>
-            <p className="text-sm text-gray-400 mt-2">
-              Awaiting approval
-            </p>
+            <p className="text-sm text-gray-400 mt-2">Awaiting approval</p>
           </div>
 
           <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-green-500/30 transition-all duration-300">
@@ -293,9 +334,7 @@ const AdminDashboardPage = () => {
             <p className="text-3xl font-bold text-green-500">
               {stats.approvedExpenses}
             </p>
-            <p className="text-sm text-gray-400 mt-2">
-              Successfully processed
-            </p>
+            <p className="text-sm text-gray-400 mt-2">Successfully processed</p>
           </div>
 
           <div className="glass-dark rounded-lg border border-gray-700/50 p-6 hover:border-red-500/30 transition-all duration-300">
@@ -306,9 +345,7 @@ const AdminDashboardPage = () => {
             <p className="text-3xl font-bold text-red-500">
               {stats.rejectedExpenses}
             </p>
-            <p className="text-sm text-gray-400 mt-2">
-              Not approved
-            </p>
+            <p className="text-sm text-gray-400 mt-2">Not approved</p>
           </div>
         </div>
 
@@ -384,31 +421,47 @@ const AdminDashboardPage = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-700/50">
-                  {recentExpenses.map((expense) => (
-                    <tr key={expense._id} className="hover:bg-white/5 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-white">
-                          {expense.title}
-                        </div>
-                        <div className="text-sm text-gray-400">
-                          {expense.category}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
-                        {expense.submittedBy?.firstName}{' '}
-                        {expense.submittedBy?.lastName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-white">
-                        {expense.currency} {expense.amount.toFixed(2)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
-                        {new Date(expense.date).toLocaleDateString()}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getStatusBadge(expense.status)}
-                      </td>
-                    </tr>
-                  ))}
+                  {recentExpenses.map((expense) => {
+                    const inrAmount =
+                      inrAmounts.expenses[(expense as any)._id] ||
+                      expense.amount;
+
+                    return (
+                      <tr
+                        key={(expense as any)._id}
+                        className="hover:bg-white/5 transition-colors"
+                      >
+                        <td className="px-6 py-4">
+                          <div className="text-sm font-medium text-white">
+                            {(expense as any).title}
+                          </div>
+                          <div className="text-sm text-gray-400">
+                            {expense.category}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                          {(expense as any).submittedBy?.firstName}{" "}
+                          {(expense as any).submittedBy?.lastName}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm font-semibold text-white">
+                            {formatINR(inrAmount)}
+                          </div>
+                          {expense.currency !== "INR" && (
+                            <div className="text-xs text-gray-400">
+                              {expense.currency} {expense.amount.toFixed(2)}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                          {new Date(expense.date).toLocaleDateString()}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          {getStatusBadge(expense.status)}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

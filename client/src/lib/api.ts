@@ -220,23 +220,27 @@ class ApiClient {
 
   async approveExpense(expenseId: string, comment?: string): Promise<Expense> {
     const response = await this.client.post(`/api/expenses/${expenseId}/approve`, { comment });
-    return response.data;
+    // Backend returns { success: true, data: expense }
+    return response.data.data || response.data;
   }
 
   async rejectExpense(expenseId: string, comment: string): Promise<Expense> {
     const response = await this.client.post(`/api/expenses/${expenseId}/reject`, { comment });
-    return response.data;
+    // Backend returns { success: true, data: expense }
+    return response.data.data || response.data;
   }
 
   async getPendingApprovals(approverId: string): Promise<Expense[]> {
     const response = await this.client.get(`/api/approvals/pending?approverId=${approverId}`);
-    return response.data;
+    // Backend returns { success: true, data: expenses, count: number }
+    return response.data.data || response.data;
   }
 
   // Dashboard Stats
   async getDashboardStats(userId: string, role: string): Promise<DashboardStats> {
     const response = await this.client.get(`/api/dashboard/stats?userId=${userId}&role=${role}`);
-    return response.data;
+    // Backend returns { success: true, data: stats }
+    return response.data.data || response.data;
   }
 
   // Newsletter

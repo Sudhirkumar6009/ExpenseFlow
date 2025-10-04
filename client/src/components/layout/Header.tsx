@@ -48,7 +48,10 @@ export default function Header() {
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo */}
-            <Link href="/" className="flex items-center space-x-3 group relative z-10">
+            <Link
+              href="/"
+              className="flex items-center space-x-3 group relative z-10"
+            >
               <div className="relative">
                 <div className="absolute inset-0 gradient-bg-primary rounded-xl blur opacity-50 group-hover:opacity-75 transition-opacity duration-300"></div>
                 <div className="relative w-12 h-12 rounded-xl gradient-bg-primary flex items-center justify-center transform group-hover:scale-110 transition-all duration-300 shadow-lg">
@@ -91,7 +94,9 @@ export default function Header() {
                   aria-label="User profile"
                 >
                   <HiUser className="w-5 h-5 group-hover:scale-110 transition-transform duration-300" />
-                  <span className="text-sm font-semibold hidden xl:block">Login</span>
+                  <span className="text-sm font-semibold hidden xl:block">
+                    Login
+                  </span>
                 </Link>
 
                 {/* Dashboard Button - Desktop */}
@@ -103,47 +108,48 @@ export default function Header() {
                   <span className="relative z-10 text-sm">Dashboard</span>
                 </Link>
 
-              {/* Theme Toggle */}
-              <button
-                onClick={toggleTheme}
-                className="p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
-                aria-label="Toggle theme"
-              >
-                {isDarkMode ? (
-                  <HiSun className="w-5 h-5" />
-                ) : (
-                  <HiMoon className="w-5 h-5" />
-                )}
-              </button>
+                {/* Theme Toggle */}
+                <button
+                  onClick={toggleTheme}
+                  className="p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
+                  aria-label="Toggle theme"
+                >
+                  {isDarkMode ? (
+                    <HiSun className="w-5 h-5" />
+                  ) : (
+                    <HiMoon className="w-5 h-5" />
+                  )}
+                </button>
 
-              {/* User Profile/Login */}
-              <Link
-                href="/auth/login"
-                className="hidden md:flex items-center px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
-              >
-                Login
-              </Link>
+                {/* User Profile/Login */}
+                <Link
+                  href="/auth/login"
+                  className="hidden md:flex items-center px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
+                >
+                  Login
+                </Link>
 
-              {/* Get Started / Sign Up Button - Desktop */}
-              <Link
-                href="/auth/signup"
-                className="hidden md:block px-6 py-2 gradient-bg-primary text-white font-semibold rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-300"
-              >
-                Get Started
-              </Link>
+                {/* Get Started / Sign Up Button - Desktop */}
+                <Link
+                  href="/auth/signup"
+                  className="hidden md:block px-6 py-2 gradient-bg-primary text-white font-semibold rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-300"
+                >
+                  Get Started
+                </Link>
 
-              {/* Mobile Menu Button */}
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
-                aria-label="Toggle menu"
-              >
-                {isMobileMenuOpen ? (
-                  <HiX className="w-6 h-6" />
-                ) : (
-                  <HiMenu className="w-6 h-6" />
-                )}
-              </button>
+                {/* Mobile Menu Button */}
+                <button
+                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                  className="lg:hidden p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
+                  aria-label="Toggle menu"
+                >
+                  {isMobileMenuOpen ? (
+                    <HiX className="w-6 h-6" />
+                  ) : (
+                    <HiMenu className="w-6 h-6" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </nav>
@@ -198,7 +204,9 @@ export default function Header() {
                     <div className="w-8 h-8 rounded-lg gradient-bg-primary flex items-center justify-center">
                       <span className="text-white font-bold text-lg">E</span>
                     </div>
-                    <span className="text-lg font-bold gradient-text">Menu</span>
+                    <span className="text-lg font-bold gradient-text">
+                      Menu
+                    </span>
                   </div>
                   <button
                     onClick={() => setIsMobileMenuOpen(false)}
@@ -223,7 +231,9 @@ export default function Header() {
                         className="flex items-center justify-between px-4 py-3.5 text-gray-300 hover:text-white rounded-xl hover:bg-gradient-to-r hover:from-gray-800/50 hover:to-gray-700/50 transition-all duration-300 font-semibold group"
                       >
                         <span>{item.label}</span>
-                        <span className="text-gray-500 group-hover:text-red-500 group-hover:translate-x-1 transition-all duration-300">→</span>
+                        <span className="text-gray-500 group-hover:text-red-500 group-hover:translate-x-1 transition-all duration-300">
+                          →
+                        </span>
                       </Link>
                     </motion.div>
                   ))}

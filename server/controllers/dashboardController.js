@@ -8,6 +8,14 @@ exports.getDashboardStats = async (req, res) => {
     const { userId, role } = req.query;
     const user = req.user;
 
+    // Ensure company is available
+    if (!user.company || !user.company._id) {
+      return res.status(400).json({
+        success: false,
+        message: 'User company information is missing'
+      });
+    }
+
     let stats = {
       totalExpenses: 0,
       pendingExpenses: 0,
