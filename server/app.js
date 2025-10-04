@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 
 // Load environment variables
 dotenv.config();
@@ -12,6 +13,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Serve static files from uploads directory
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Database connection
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/expense-management')
@@ -24,7 +28,12 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/expenses', require('./routes/expenses'));
 app.use('/api/companies', require('./routes/companies'));
 app.use('/api/approval-flows', require('./routes/approvalFlows'));
+app.use('/api/approvals', require('./routes/approvals'));
 app.use('/api/currencies', require('./routes/currencies'));
+app.use('/api/dashboard', require('./routes/dashboard'));
+app.use('/api/newsletter', require('./routes/newsletter'));
+app.use('/api/contact', require('./routes/contact'));
+app.use('/api/pages', require('./routes/pages'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {

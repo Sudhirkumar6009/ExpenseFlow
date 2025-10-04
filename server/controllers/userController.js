@@ -340,3 +340,155 @@ exports.getUsersByManager = async (req, res) => {
     });
   }
 };
+
+// @desc    Assign manager to employee
+// @route   POST /api/users/:id/assign-manager
+// @access  Private (Admin)
+exports.assignManager = async (req, res) => {
+  try {
+    const { managerId } = req.body;
+
+    if (!managerId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Manager ID is required'
+      });
+    }
+
+    // Get the employee
+    const employee = await User.findById(req.params.id);
+    if (!employee) {
+      return res.status(404).json({
+        success: false,
+        message: 'Employee not found'
+      });
+    }
+
+    // Check if employee belongs to same company
+    if (employee.company.toString() !== req.user.company._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to update this user'
+      });
+    }
+
+    // Get the manager
+    const manager = await User.findById(managerId);
+    if (!manager) {
+      return res.status(404).json({
+        success: false,
+        message: 'Manager not found'
+      });
+    }
+
+    // Check if manager belongs to same company
+    if (manager.company.toString() !== req.user.company._id.toString()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Manager must belong to the same company'
+      });
+    }
+
+    // Check if manager has appropriate role
+    if (!['Manager', 'Admin'].includes(manager.role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Selected user must be a Manager or Admin'
+      });
+    }
+
+    // Assign manager
+    employee.manager = managerId;
+    await employee.save();
+
+    const updatedEmployee = await User.findById(employee._id)
+      .select('-password')
+      .populate('company', 'name defaultCurrency')
+      .populate('manager', 'firstName lastName email role');
+
+    res.status(200).json({
+      success: true,
+      message: 'Manager assigned successfully',
+      data: updatedEmployee
+    });
+
+  } catch (error) {
+    console.error('Assign manager error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// @desc    Change user role
+// @route   POST /api/users/:id/change-role
+// @access  Private (Admin)
+exports.changeUserRole = async (req, res) => {
+  try {
+    const { role } = req.body;
+
+    if (!role) {
+      return res.status(400).json({
+        success: false,
+        message: 'Role is required'
+      });
+    }
+
+    if (!['Employee', 'Manager', 'Admin'].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid role. Must be Employee, Manager, or Admin'
+      });
+    }
+
+    // Get the user
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    // Check if user belongs to same company
+    if (user.company.toString() !== req.user.company._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to update this user'
+      });
+    }
+
+    // Prevent changing own role
+    if (user._id.toString() === req.user.id) {
+      return res.status(400).json({
+        success: false,
+        message: 'You cannot change your own role'
+      });
+    }
+
+    // Update role
+    user.role = role;
+    await user.save();
+
+    const updatedUser = await User.findById(user._id)
+      .select('-password')
+      .populate('company', 'name defaultCurrency')
+      .populate('manager', 'firstName lastName email role');
+
+    res.status(200).json({
+      success: true,
+      message: `User role changed to ${role} successfully`,
+      data: updatedUser
+    });
+
+  } catch (error) {
+    console.error('Change user role error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};

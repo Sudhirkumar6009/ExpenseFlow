@@ -6,7 +6,9 @@ const {
   createUser,
   updateUser,
   deleteUser,
-  getUsersByManager
+  getUsersByManager,
+  assignManager,
+  changeUserRole
 } = require('../controllers/userController');
 const { protect, authorize } = require('../middleware/auth');
 
@@ -21,6 +23,12 @@ router.post('/', authorize('Admin'), createUser);
 
 // Get users by manager
 router.get('/manager/:managerId', getUsersByManager);
+
+// Assign manager to employee
+router.post('/:id/assign-manager', authorize('Admin'), assignManager);
+
+// Change user role
+router.post('/:id/change-role', authorize('Admin'), changeUserRole);
 
 // Get, update, delete specific user
 router.route('/:id')

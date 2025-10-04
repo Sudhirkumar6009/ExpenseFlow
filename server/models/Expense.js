@@ -86,6 +86,12 @@ const expenseSchema = new mongoose.Schema({
   receiptUrl: {
     type: String
   },
+  receiptFileName: {
+    type: String
+  },
+  receiptUploadedAt: {
+    type: Date
+  },
   receiptUrls: [{
     type: String
   }],
