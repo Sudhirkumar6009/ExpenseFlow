@@ -103,19 +103,47 @@ export default function Header() {
                   <span className="relative z-10 text-sm">Dashboard</span>
                 </Link>
 
-                {/* Mobile Menu Button */}
-                <button
-                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  className="lg:hidden p-2.5 text-gray-300 hover:text-white rounded-xl border border-gray-700/50 hover:border-gray-600 hover:bg-gray-800/50 transition-all duration-300"
-                  aria-label="Toggle menu"
-                >
-                  {isMobileMenuOpen ? (
-                    <HiX className="w-6 h-6" />
-                  ) : (
-                    <HiMenu className="w-6 h-6" />
-                  )}
-                </button>
-              </div>
+              {/* Theme Toggle */}
+              <button
+                onClick={toggleTheme}
+                className="p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
+                aria-label="Toggle theme"
+              >
+                {isDarkMode ? (
+                  <HiSun className="w-5 h-5" />
+                ) : (
+                  <HiMoon className="w-5 h-5" />
+                )}
+              </button>
+
+              {/* User Profile/Login */}
+              <Link
+                href="/auth/login"
+                className="hidden md:flex items-center px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
+              >
+                Login
+              </Link>
+
+              {/* Get Started / Sign Up Button - Desktop */}
+              <Link
+                href="/auth/signup"
+                className="hidden md:block px-6 py-2 gradient-bg-primary text-white font-semibold rounded-lg hover:shadow-lg hover:scale-105 transition-all duration-300"
+              >
+                Get Started
+              </Link>
+
+              {/* Mobile Menu Button */}
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="lg:hidden p-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-all duration-300"
+                aria-label="Toggle menu"
+              >
+                {isMobileMenuOpen ? (
+                  <HiX className="w-6 h-6" />
+                ) : (
+                  <HiMenu className="w-6 h-6" />
+                )}
+              </button>
             </div>
           </div>
         </nav>
@@ -200,7 +228,7 @@ export default function Header() {
                     </motion.div>
                   ))}
 
-                  {/* Dashboard Link - Mobile */}
+                  {/* Get Started Link - Mobile */}
                   <motion.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -208,12 +236,11 @@ export default function Header() {
                     className="pt-4"
                   >
                     <Link
-                      href="/dashboard"
+                      href="/auth/signup"
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center justify-center space-x-2 px-4 py-3.5 gradient-bg-primary text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:shadow-red-500/20 hover:scale-105 transition-all duration-300 relative overflow-hidden group"
                     >
-                      <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                      <span className="relative z-10">Dashboard</span>
+                      Get Started
                     </Link>
                   </motion.div>
 

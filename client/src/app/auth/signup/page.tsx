@@ -45,20 +45,6 @@ export default function SignupPage() {
       return;
     }
 
-    if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters");
-      return;
-    }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
-      return;
-    }
-
     if (formData.password.length < 6) {
       setError("Password must be at least 6 characters");
       return;
@@ -94,7 +80,7 @@ export default function SignupPage() {
 
       if (response.success) {
         // Redirect to dashboard
-        router.push("/dashboard");
+        router.push("/admin");
       } else {
         setError(response.message || "Signup failed. Please try again.");
       }
@@ -403,5 +389,4 @@ export default function SignupPage() {
       </motion.div>
     </div>
   );
-}
 }

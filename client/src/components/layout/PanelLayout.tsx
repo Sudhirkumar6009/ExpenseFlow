@@ -84,7 +84,6 @@ const PanelLayout: React.FC<PanelLayoutProps> = ({ children, role }) => {
           { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
           { name: 'User Management', href: '/admin/users', icon: Users },
           { name: 'Approval Flows', href: '/admin/approval-flows', icon: GitBranch },
-          { name: 'Company Settings', href: '/admin/company', icon: Building2 },
           { name: 'All Expenses', href: '/admin/expenses', icon: Receipt },
         ];
       case 'Manager':
