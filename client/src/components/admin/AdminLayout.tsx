@@ -39,16 +39,19 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     // Fetch current user info
     const fetchUserInfo = async () => {
       try {
-        const response = await api.getCurrentUser();
-        const userData = response.data || response;
-        
-        // Check if user is admin
-        if (userData.role !== 'Admin') {
+  const userData: any = await api.getCurrentUser();
+
+  // Normalize response shape: api.getCurrentUser() may return { success, data: user }
+  const user: any = (userData && (userData.data || userData.user)) ? (userData.data || userData.user) : userData;
+
+        // Check if user is admin (case-insensitive)
+        const role = (user && user.role) ? String(user.role) : undefined;
+        if (!role || role.toLowerCase() !== 'admin') {
           router.push('/dashboard');
           return;
         }
-        
-        setUserInfo(userData);
+
+        setUserInfo(user);
       } catch (error) {
         console.error('Error fetching user:', error);
         router.push('/auth/login');
