@@ -1272,3 +1272,4 @@ copyright notice and this permission notice appear in all copies.
 ---
 
 Made with ❤ using Next.js, React, Express.js, MongoDB, and AI
+"# ExpenseFlow" 
